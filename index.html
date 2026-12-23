@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Consultor de stock</title>
+<meta name="theme-color" content="#15130F"><meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://snxyimfmdipeqybfhasj.supabase.co; base-uri 'none'; form-action 'none'"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--f:#15130F;--f2:#211e18;--li:#3a352b;--tx:#f3efe6;--mu:#a9a292;--ac:#e2c069;--ta:#17140a;--pa:#f1f1ee;--ti:#14161a}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{background:var(--f);color:var(--tx);font:16px/1.4 'DM Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{max-width:1500px;margin:auto;padding:0 12px calc(28px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+h1,h2,.tit{font-family:'Bricolage Grotesque','DM Sans',sans-serif;letter-spacing:-.02em;line-height:1.08}
+header{position:sticky;top:0;z-index:5;background:var(--f);padding:calc(10px + env(safe-area-inset-top)) 0 8px}
+.bu{display:flex;gap:8px}
+#q{flex:1;min-width:0;height:48px;border:1px solid var(--li);border-radius:12px;background:var(--f2);padding:0 14px;-webkit-appearance:none}
+#q::placeholder{color:var(--mu)}
+#bf{height:48px;border:1px solid var(--li);border-radius:12px;background:var(--f2);padding:0 16px;font-weight:700;white-space:nowrap}
+#bf.on{background:var(--ac);border-color:var(--ac);color:var(--ta)}
+.ch{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-top:8px}
+.ch::-webkit-scrollbar{display:none}
+.c{flex:none;min-height:38px;border:1px solid var(--li);border-radius:99px;background:none;padding:0 14px;font-size:14.5px;white-space:nowrap}
+.c[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--ta);font-weight:700}
+#es{display:flex;justify-content:space-between;gap:12px;color:var(--mu);font-size:13.5px;padding:6px 0 10px}
+#es b{color:var(--tx)}#es .vi{color:#ffb38a}
+#mo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.p{position:relative;display:flex;flex-direction:column;border:0;border-radius:12px;overflow:hidden;background:var(--pa);color:var(--ti);text-align:left;padding:0;content-visibility:auto;contain-intrinsic-size:auto 270px}
+.p .im{position:relative;width:100%;aspect-ratio:1;overflow:hidden}
+.p img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;display:block}
+.p .sf{position:absolute;inset:0;display:grid;place-items:center;color:#6a6d73;font-size:13px;background:#dcdcd8}
+.p .d{padding:8px 10px 11px;width:100%}
+.p .d b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.p .d span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.3;color:#4b4e55}
+.av{position:absolute;left:8px;top:8px;background:var(--ti);color:#fff;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:700}
+.av.u{background:#a8321b}
+.p:first-child{grid-column:span 2}.p:first-child .im{aspect-ratio:1.25}.p:first-child .d b{font:800 28px/1.1 'Bricolage Grotesque',sans-serif}.p:first-child .d span{font-size:15px}
+#va{padding:36px 4px;color:var(--mu);font-size:16px}#va b{display:block;color:var(--tx);font-size:20px;margin-bottom:6px}#va .c{margin:14px 6px 0 0;color:var(--tx)}
+.ho{position:fixed;inset:0;z-index:20;background:#000a;display:none}
+.ho.on{display:block}
+.pa{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--f2);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.pa h3{font-size:14px;color:var(--mu);font-weight:500;margin:18px 0 8px}
+.gr{display:flex;flex-wrap:wrap;gap:7px}
+.pie{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--f2);padding:14px 0 calc(14px + env(safe-area-inset-bottom));margin-bottom:-18px}
+.pie button{flex:1;height:48px;border-radius:12px;border:1px solid var(--li);background:none;font-weight:700}
+.pie .ok{flex:2;background:var(--ac);border-color:var(--ac);color:var(--ta)}
+select{width:100%;height:46px;border:1px solid var(--li);border-radius:10px;background:var(--f);color:var(--tx);font:inherit;padding:0 10px}
+#fi .pa{background:var(--pa);color:var(--ti);max-height:94dvh;padding-top:0}
+#fi .fo{position:relative;margin:0 -16px;height:min(44dvh,400px)}
+#fi .fo img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+#fi .fo .sf{height:100%;display:grid;place-items:center;color:#6a6d73;background:#dcdcd8}
+#fi .x{position:sticky;top:12px;float:right;z-index:3;width:44px;height:44px;border-radius:99px;border:0;background:var(--ti);color:#fff;font-size:20px;margin-top:12px}
+#fi h2{font-size:27px;font-weight:800;margin:12px 0 4px;overflow-wrap:anywhere}
+#fi .su{color:#55585f;font-size:14px}#fi .pr{font:800 32px/1 'Bricolage Grotesque',sans-serif;margin:12px 0 2px}
+#fi h3{color:#55585f}
+.t{min-width:54px;min-height:46px;border:1.5px solid #b9bab5;border-radius:10px;background:#fff;font-weight:700;padding:3px 10px;line-height:1.15}
+.t small{display:block;font-weight:500;font-size:11px;color:#6a6d73}
+.t.no{background:none;border-style:dashed;color:#75787e;font-weight:500}
+.t[aria-pressed=true]{background:var(--ti);border-color:var(--ti);color:#fff}.t[aria-pressed=true] small{color:#d5d5d2}
+.lo{list-style:none;padding:0}
+.lo li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #d5d5d0;font-size:16px}
+.lo b{font-weight:700}.lo em{font-style:normal;color:#2c6a3f;font-weight:700;white-space:nowrap}.lo em.po{color:#8a5a00}.lo em.ul{color:#a8321b}
+.cs{background:#e3e3de;border-radius:10px;padding:12px;font-size:15px}
+.st{color:#55585f;font-size:13px;margin-top:14px}
+#en{min-height:100dvh;max-width:360px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px 4px}
+#en h1{font-size:34px;font-weight:800}#en p{color:var(--mu)}#en label{font-size:14px;color:var(--mu)}
+#en input{display:block;width:100%;height:50px;margin-top:5px;border:1px solid var(--li);border-radius:12px;background:var(--f2);color:var(--tx);padding:0 14px;font-size:16px}
+#en button{height:50px;border:0;border-radius:12px;background:var(--ac);color:var(--ta);font-weight:700}#en button:disabled{opacity:.6}#en #er{color:#ffb38a;min-height:1.4em}
+body.fuera>:not(#en){display:none}#sa{background:none;border:0;text-decoration:underline;color:var(--mu);padding:14px 0;font-size:14px}
+@media(min-width:640px){#mo{grid-template-columns:repeat(4,1fr)}.p:first-child{grid-row:span 2}.p:first-child .im{aspect-ratio:auto;flex:1;min-height:0}.p:first-child img{position:absolute;inset:0}
+ .pa{left:auto;right:0;top:0;width:460px;max-height:none!important;border-radius:0}}
+@media(min-width:1000px){body{padding-inline:24px}#mo{grid-template-columns:repeat(6,1fr)}.p:hover img{transform:scale(1.05)}.p img{transition:transform .4s}}
+@media(prefers-reduced-motion:reduce){.p img{transition:none}}
+</style></head><body>
+<form id="en" hidden><h1>Consultor de stock</h1><p>Entrá una vez y queda abierto en este dispositivo.</p>
+ <label>Mail<input name="m" type="email" autocomplete="username" autocapitalize="off" required></label>
+ <label>Clave<input name="c" type="password" autocomplete="current-password" required></label>
+ <button>Entrar</button><p id="er" role="alert"></p></form>
+<header>
+ <div class="bu"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar" placeholder="samba 42, campera negra M…"><button id="bf">Filtros</button></div>
+ <div class="ch" id="ra"></div>
+</header>
+<div id="es" role="status"><span>Cargando el stock…</span></div>
+<main id="mo"></main><div id="va" hidden></div><div id="fin"></div>
+<div class="ho" id="ff"><div class="pa" role="dialog" aria-modal="true" aria-label="Filtros"></div></div>
+<div class="ho" id="fi"><div class="pa" role="dialog" aria-modal="true" aria-label="Producto"></div></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9,.&]+/g,' ').trim();
+const plata=n=>n?'$'+n.toLocaleString('es-AR'):'Sin precio';
+const COD=0,DES=1,MAR=2,TIP=3,GEN=4,DIS=5,CLA=6,COL=7,PRE=8,FOT=9,TAL=10;
+let D=null,V=[],n=0,F={tip:'',gen:'',mar:'',tal:'',loc:'',col:'',pre:''},talQ='';
+// Cómo lo dice la gente → cómo está cargado
+const SIN={ZAPATILLA:'CALZADO',ZAPA:'CALZADO',TENI:'CALZADO',CALZADO:'CALZADO',BOTINE:'BOTIN',OJOTA:'OJOTAS',CHINELA:'CHINELAS',CROC:'CROCS',NIKI:'NIKE',NEGRA:'NEGRO',BLANCA:'BLANCO',ROJA:'ROJO',AMARILLA:'AMARILLO',DAMA:'MUJER',NENE:'NINO',NENA:'NINO',NINA:'NINO',CHICO:'NINO',VARON:'HOMBRE',HOODIE:'BUZOS',BUSO:'BUZOS',GORRO:'GORR',GORRA:'GORR',JOGGING:'PANTALON',JOGGER:'PANTALON',CAMPERITA:'CAMPERAS'};
+const NADA=new Set(['DE','EN','PARA','LA','EL','LAS','LOS','CON','TALLE','UNA','UN','UNAS','UNOS','Y','NUMERO','HASTA']);
+const raiz=t=>{const s=t.length>3?t.replace(/S$/,''):t;return SIN[t]||SIN[s]||s};
+
+// La misma foto en chico, servida por la propia web (igual que Vidriera)
+const MED=[[224,'13f2762f70dade795124aae2788a0d51'],[340,'5afb9a47ba07e10ab9228e5eb278ed39'],[448,'b6f44c6f5a57fe7eeb1804bccf410bd3'],[480,'806f05431887e312fbcc843fc73cdd01']];
+function chica(u,px){const m=MED.find(x=>x[0]*1.15>=px)||MED[3];
+ if(/^https:\/\/www\.(opensports|tripstore|runandbike)\.com\.ar\//.test(u))return u.replace(/\/(?:pub\/)?media\/catalog\/product\/(?:cache\/[^/]+\/)?/,`/media/catalog/product/cache/${m[1]}/`);
+ if(/\.(vteximg|vtexassets)\.com/.test(u))return u.replace(/\/ids\/(\d+)(?:-[^/]*)?\//,`/ids/$1-${m[0]}-auto/`);
+ if(/^https:\/\/images\.puma\.com\//.test(u))return u.replace(/w_\d+,h_\d+/,`w_${m[0]},h_${m[0]}`);return u}
+const img=(u,px,alt)=>u?`<img src="${esc(chica(u,px))}" data-o="${esc(u)}" alt="${esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:'<div class="sf">Sin foto</div>';
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;
+ if(i.dataset.o&&i.getAttribute('src')!==i.dataset.o){i.src=i.dataset.o;delete i.dataset.o}else i.outerHTML='<div class="sf">Sin foto</div>'},true);
+
+// "samba 42 hasta 200000" → palabras, talle y precio
+function leer(q){let s=' '+norm(q.replace(/\$/g,' '))+' ',tal='',max=0;
+ s=s.replace(/ (?:HASTA|MENOS DE|MAXIMO) ([\d.,]+)( MIL| K)? /,(_,x,k)=>{max=parseFloat(x.replace(/\./g,'').replace(',','.'))*(k?1000:1);if(max<1000)max*=1000;return ' '});
+ const pal=s.split(' ').filter(Boolean),out=[];
+ for(let i=0;i<pal.length;i++){const p=pal[i],num=p.replace('.',',');
+  const pedido=pal[i-1]==='TALLE'||pal[i-1]==='NUMERO';
+  if(!tal&&/^\d{2}(,5)?$/.test(num)&&+num.replace(',','.')>=16&&+num.replace(',','.')<=52&&(pedido||!enNombre(p,pal))){tal=num;continue}
+  if(!tal&&/^(XXS|XS|S|M|L|XL|XXL|XXXL|[2-5]XL)$/.test(p)){tal=p;continue}
+  if(!NADA.has(p))out.push(raiz(p.replace(/[.,]+$/,'')))}
+ return{pal:out.filter(Boolean),tal,max}}
+// "pegasus 41" es el modelo, no el talle: sólo si alguno lo lleva así en el nombre
+function enNombre(num,pal){const otras=pal.filter(x=>x!==num&&!NADA.has(x)&&x.length>2);if(!otras.length)return false;
+ const re=new RegExp('(^| )'+num.replace('.','\\.')+'( |$)');return D.arts.some(a=>re.test(a.nom)&&otras.every(o=>a.nom.includes(o)))}
+const IG=[['S'],['XXL','2XL'],['XXXL','3XL']],igual=(a,b)=>a===b||IG.some(g=>g.includes(a)&&g.includes(b));
+
+// ¿Está en ese talle (y local)? Devuelve el mejor aviso: 3 hay, 2 pocas, 1 última, 0 no
+function hay(a,tal,loc){let m=0;for(const t of a[TAL]){if(tal&&!igual(t[0],tal))continue;for(const x of t[2])if(loc===''||(x>>2)===+loc)m=Math.max(m,x&3)}return m}
+// Una sola en dos locales no es "la última": en la tarjeta va "pocas"
+function cuantos(a,tal,loc){let k=0;for(const t of a[TAL])if(!tal||igual(t[0],tal))for(const x of t[2])if(loc===''||(x>>2)===+loc)k++;return k}
+function pasa(a,sin){return(sin==='tip'||!F.tip||a[TIP]===F.tip)&&(sin==='gen'||!F.gen||a[GEN]===F.gen||(a[GEN]==='Unisex'&&F.gen!=='Niño'))&&(sin==='mar'||!F.mar||a[MAR]===F.mar)&&(sin==='col'||!F.col||a[COL]===F.col)&&(!F.pre||(a[PRE]&&a[PRE]<=+F.pre))}
+let Q={pal:[],tal:'',max:0},base=[];
+function buscar(){Q=leer($('#q').value);talQ=F.tal||Q.tal;
+ base=D.arts.filter(a=>Q.pal.every(p=>a.txt.includes(' '+p)||(p.length>3&&a.txt.includes(p)))&&(!Q.max||(a[PRE]&&a[PRE]<=Q.max)));
+ V=[];for(const a of base){if(!pasa(a))continue;a.e=hay(a,talQ,F.loc);if(a.e===1&&cuantos(a,talQ,F.loc)>1)a.e=2;if(a.e)V.push(a)}
+ V.sort((x,y)=>(y[FOT]?1:0)-(x[FOT]?1:0)||x.i-y.i);
+ n=0;$('#mo').innerHTML='';pintar();mas();scrollTo(0,0)}
+const nact=()=>Object.values(F).filter(Boolean).length;
+function pintar(){
+ const v=D.viejo?`<span class="vi">Stock al ${esc(D.hasta)}: no se actualizó</span>`:`<span>Stock al ${esc(D.hasta)}</span>`;
+ $('#es').innerHTML=`<span><b>${V.length.toLocaleString('es-AR')}</b> ${V.length===1?'producto':'productos'}${talQ?' en talle <b>'+esc(talQ)+'</b>':''}${F.loc!==''?' en <b>'+esc(D.locales[F.loc][0])+'</b>':''}</span>${v}`;
+ const k=nact();$('#bf').textContent=k?'Filtros · '+k:'Filtros';$('#bf').classList.toggle('on',!!k);
+ $('#ra').innerHTML=[['tip','Calzado'],['tip','Indumentaria'],['tip','Accesorios'],['gen','Hombre'],['gen','Mujer'],['gen','Niño']].map(([c,x])=>`<button class="c" data-c="${c}" data-x="${x}" aria-pressed="${F[c]===x}">${x}</button>`).join('');
+ const va=$('#va');va.hidden=!!V.length;if(!V.length){
+  const cerca=talQ&&/^\d/.test(talQ)?[-1,-.5,.5,1].map(d=>String(parseFloat(talQ.replace(',','.'))+d).replace('.',',')).filter(t=>base.some(a=>pasa(a)&&hay(a,t,F.loc))):[];
+  const existe=talQ&&base.some(a=>pasa(a)&&a[TAL].some(t=>igual(t[0],talQ)));
+  va.innerHTML=`<b>${existe?'Sin disponibilidad segura':'No encontré nada'}</b>${existe?'Puede quedar algún par suelto en ese talle: consultá en el local.':'Probá con menos palabras o sacando filtros.'}<br>${cerca.map(t=>`<button class="c" data-t="${t}">Ver talle ${t}</button>`).join('')}${k?'<button class="c" data-l="1">Sacar filtros</button>':''}`}}
+function mas(){if(!D||n>=V.length)return;const an=innerWidth<640?innerWidth/2:innerWidth/6,px=an*devicePixelRatio;
+ $('#mo').insertAdjacentHTML('beforeend',V.slice(n,n+40).map((a,i)=>`<button class="p" data-i="${a.i}"><span class="im">${img(a[FOT],n+i?px:px*2,'')}${talQ&&a.e<3?`<span class="av ${a.e===1?'u':''}">${a.e===1?'Última unidad':'Pocas unidades'}</span>`:''}</span><span class="d"><b>${plata(a[PRE])}</b><span>${esc(a[DES])}</span></span></button>`).join(''));n+=40}
+new IntersectionObserver(e=>{if(e[0].isIntersecting)mas()},{rootMargin:'900px'}).observe($('#fin'));
+
+// ── Filtros ──
+const cuenta=(c,k)=>{const m=new Map();for(const a of base)if(a[k]&&pasa(a,c)&&hay(a,talQ,F.loc))m.set(a[k],(m.get(a[k])||0)+1);return[...m].sort((x,y)=>y[1]-x[1]).map(x=>x[0])};
+function filtros(){const g=(c,L)=>`<div class="gr">${L.map(x=>`<button class="c" data-c="${c}" data-x="${esc(x)}" aria-pressed="${F[c]===String(x)}">${esc(c==='pre'?'Hasta '+plata(+x):x)}</button>`).join('')}</div>`;
+ const nums=new Map();for(const a of base)if(pasa(a))for(const t of a[TAL])if(t[2].length&&!/(UK|US)$/.test(t[0]))nums.set(t[0],(nums.get(t[0])||0)+1);
+ const O=['XXS','XS','S','M','L','XL','XXL','2XL','XXXL','3XL'],or=t=>/^\d/.test(t)?parseFloat(t.replace(',','.')):100+O.indexOf(t);
+ const tal=[...nums.keys()].filter(t=>/^\d+(,5)?$/.test(t)?or(t)>=16&&or(t)<=50:O.includes(t)).sort((x,y)=>or(x)-or(y));if(F.tal&&!tal.includes(F.tal))tal.push(F.tal);
+ const mar=cuenta('mar',MAR),col=cuenta('col',COL).slice(0,14),ban=[...new Set(D.locales.map(l=>l[1]))];
+ const p=$('#ff .pa'),y=p.scrollTop;
+ p.innerHTML=`<h2 class="tit">Filtros</h2><h3>Talle argentino</h3>${g('tal',tal)}
+ <h3><label for="sl">Local</label></h3><select id="sl"><option value="">Todos los locales</option>${ban.map(b=>`<optgroup label="${esc(b||'Otros')}">${D.locales.map((l,i)=>[l,i]).filter(x=>x[0][1]===b).sort((x,z)=>x[0][0].localeCompare(z[0][0],'es')).map(([l,i])=>`<option value="${i}" ${F.loc===String(i)?'selected':''}>${esc(l[0])}</option>`).join('')}</optgroup>`).join('')}</select>
+ <h3><label for="sm">Marca</label></h3><select id="sm"><option value="">Todas las marcas</option>${mar.slice().sort().map(m=>`<option ${F.mar===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
+ <h3>Para quién</h3>${g('gen',['Hombre','Mujer','Niño'])}<h3>Tipo</h3>${g('tip',['Calzado','Indumentaria','Accesorios','Bicicletas'])}
+ <h3>Precio</h3>${g('pre',['50000','100000','150000','200000'])}<h3>Color</h3>${g('col',col)}
+ <div class="pie"><button data-l="1">Limpiar</button><button class="ok" data-z="1">Ver ${V.length.toLocaleString('es-AR')}</button></div>${NUBE?'<button id="sa">Cerrar sesión en este dispositivo</button>':''}`;p.scrollTop=y}
+// ── Producto ──
+let A=null,tF='';
+function ficha(){const a=A,t=a[TAL].find(x=>igual(x[0],tF)),p=$('#fi .pa'),y=p.scrollTop;
+ let L='';if(!t)L='<p class="cs">Elegí un talle para ver en qué locales está.</p>';
+ else if(!t[2].length)L=`<p class="cs"><b>Sin disponibilidad segura en ${esc(t[0])}.</b> Puede quedar algún par suelto: consultá en el local.</p>`;
+ else L=`<ul class="lo">${t[2].slice().sort((x,z)=>(F.loc!==''?((z>>2)===+F.loc)-((x>>2)===+F.loc):0)||(z&3)-(x&3)||D.locales[x>>2][0].localeCompare(D.locales[z>>2][0],'es')).map(x=>`<li><b>${esc(D.locales[x>>2][0])}</b><em class="${['','ul','po',''][x&3]}">${['','Última unidad','Pocas unidades','Hay'][x&3]}</em></li>`).join('')}</ul>`;
+ p.innerHTML=`<button class="x" data-z="1" aria-label="Cerrar">✕</button><div class="fo">${img(a[FOT],900,a[DES])}</div><h2>${esc(a[DES])}</h2><p class="su">${esc([a[MAR],a[GEN],a[COL],a[COD]].filter(Boolean).join(' · '))}</p><p class="pr">${plata(a[PRE])}</p>
+ <h3>Talles</h3><div class="gr">${a[TAL].map(x=>`<button class="t ${x[2].length?'':'no'}" data-ta="${esc(x[0])}" aria-pressed="${x===t}">${esc(x[0])}${x[1]?`<small>${esc(x[1])}</small>`:''}</button>`).join('')}</div>
+ <h3>${t&&t[2].length?`Locales con ${esc(t[0])}`:'Locales'}</h3>${L}<p class="st">Stock al ${esc(D.hasta)}. Antes de ir, confirmá con el local.</p>`;p.scrollTop=y}
+function abrir(id){$(id).classList.add('on');document.body.style.overflow='hidden';history.pushState({h:1},'');$(id+' .pa').scrollTop=0;$(id+' button')?.focus({preventScroll:true})}
+function cerrar(){document.querySelectorAll('.ho').forEach(h=>h.classList.remove('on'));document.body.style.overflow=''}
+addEventListener('popstate',cerrar);const atras=()=>{if(document.querySelector('.ho.on'))history.back()};
+addEventListener('keydown',e=>{if(e.key==='Escape')atras();if(e.key==='Enter'&&e.target.id==='q')e.target.blur()});
+document.addEventListener('click',e=>{if(!D)return;const b=e.target.closest('button');
+ if(!b){if(e.target.classList.contains('ho'))atras();return}const d=b.dataset;
+ if(b.id==='bf'){filtros();abrir('#ff')}
+ else if(d.c){F[d.c]=F[d.c]===d.x?'':d.x;buscar();if(b.closest('#ff'))filtros()}
+ else if(d.l){for(const k in F)F[k]='';buscar();if(b.closest('#ff'))filtros()}
+ else if(d.t){F.tal='';$('#q').value=Q.tal?$('#q').value.replace(new RegExp('(^|\\s)'+Q.tal.replace(',','[.,]')+'(?=\\s|$)','i'),'$1'+d.t):$('#q').value+' '+d.t;buscar()}
+ else if(d.ta){tF=d.ta;ficha()}else if(d.z)atras()
+ else if(d.i){A=D.arts[d.i];tF=talQ;ficha();abrir('#fi')}});
+document.addEventListener('change',e=>{if(e.target.id==='sl')F.loc=e.target.value;else if(e.target.id==='sm')F.mar=e.target.value;else return;buscar();filtros()});
+let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>D&&buscar(),180)});
+
+// ── Nube: login y datos (en FARO, NUBE es null y lee del servidor) ──
+const NUBE={"url":"https://snxyimfmdipeqybfhasj.supabase.co","key":"sb_publishable__e3gQt8J5pk2XD5Sp5Eksg_l_noieqn"},CAJA='consultor-datos';let S=null;try{S=JSON.parse(localStorage.getItem('sesion'))}catch(e){}
+const pedir=(ruta,o={})=>fetch(NUBE.url+ruta,{...o,cache:'no-store',headers:{apikey:NUBE.key,'Content-Type':'application/json',...(o.t?{Authorization:'Bearer '+o.t}:{})}});
+function guardar(j){S={a:j.access_token,r:j.refresh_token,v:Date.now()+(j.expires_in-60)*1000};localStorage.setItem('sesion',JSON.stringify(S))}
+async function salir(msj){const a=S&&S.a;S=null;D=null;V=[];localStorage.removeItem('sesion');$('#mo').innerHTML='';cerrar();try{await caches.delete(CAJA)}catch(e){}
+ document.body.classList.add('fuera');$('#en').hidden=false;$('#er').textContent=msj||'';if(a&&!msj)pedir('/auth/v1/logout?scope=local',{method:'POST',t:a}).catch(()=>{})}
+let ren=null;const token=()=>S.v>Date.now()?Promise.resolve(S.a):ren=ren||(async()=>{try{const r=await pedir('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:S.r})});
+  if(r.status>=400&&r.status<500&&r.status!==429){await salir('Volvé a entrar, por favor.');throw 'fuera'}if(!r.ok)throw 0;guardar(await r.json());return S.a}finally{ren=null}})();
+async function abrirZip(b){const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}
+async function deLaNube(){let c=null;try{const x=await(await caches.open(CAJA)).match('/datos');if(x)c=await x.json()}catch(e){}
+ if(c&&!D)usar(await abrirZip(c.datos));                          // al instante, lo último que vio
+ const t=await token(),r=await pedir('/rest/v1/stock?select=armado',{t});if(!r.ok)throw 0;const f=(await r.json())[0];
+ if(!f){await salir('Tu mail todavía no tiene permiso. Pedíselo a quien te pasó la app.');throw 'fuera'}
+ if(D&&c&&c.armado===f.armado)return null;
+ const q=await pedir('/rest/v1/stock?select=armado,datos',{t});if(!q.ok)throw 0;const n=(await q.json())[0];
+ try{await(await caches.open(CAJA)).put('/datos',new Response(JSON.stringify(n)))}catch(e){}return abrirZip(n.datos)}
+$('#en').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;$('#er').textContent='';
+ try{const r=await pedir('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:f.m.value.trim(),password:f.c.value})});
+  if(r.ok){guardar(await r.json());f.reset();f.hidden=true;document.body.classList.remove('fuera');$('#es').innerHTML='<span>Cargando el stock…</span>';cargar()}
+  else $('#er').textContent=r.status===429?'Demasiados intentos. Esperá unos minutos.':'El mail o la clave no coinciden.'}catch(x){$('#er').textContent='No hay conexión. Probá de nuevo.'}b.disabled=false});
+document.addEventListener('click',e=>{if(e.target.id==='sa')salir()});
+async function cargar(){if(NUBE&&!S)return salir();try{let j;if(NUBE)j=await deLaNube();else{const r=await fetch('/consultor/datos.json',{cache:'no-cache'});if(!r.ok)throw 0;j=await r.json()}if(j)usar(j)}
+ catch(e){if(e!=='fuera'&&!D)$('#es').innerHTML='<span class="vi">No pude traer el stock. Fijate la conexión y volvé a abrir.</span>'}}
+function usar(j){if(D&&j.armado===D.armado)return;
+  j.arts.forEach((a,i)=>{a.i=i;a.nom=' '+norm(a[DES])+' ';a.txt=' '+norm([a[COD],a[DES],a[MAR],a[TIP],a[GEN]==='Unisex'?'Unisex Hombre Mujer':a[GEN],a[DIS],a[CLA],a[COL]].join(' '))+' '});
+  j.viejo=(Date.now()-new Date(j.corte+'T12:00:00'))/864e5>2.5;D=j;if(!document.querySelector('.ho.on'))buscar()}
+cargar();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Al volver a la app, y cada 15 minutos, mira si llegó un stock nuevo
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});setInterval(cargar,9e5);
+</script></body></html>
