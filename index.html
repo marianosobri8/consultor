@@ -102,8 +102,29 @@ const plata=n=>n?'$'+n.toLocaleString('es-AR'):'Sin precio';
 const COD=0,DES=1,MAR=2,TIP=3,GEN=4,DIS=5,CLA=6,COL=7,PRE=8,FOT=9,TAL=10;
 let D=null,V=[],n=0,F={zon:'',tip:'',gen:'',mar:'',tal:'',loc:'',col:'',pre:'',fav:''},talQ='';
 // Cómo lo dice la gente → cómo está cargado
-const SIN={ZAPATILLA:'CALZADO',ZAPA:'CALZADO',TENI:'CALZADO',CALZADO:'CALZADO',BOTINE:'BOTIN',OJOTA:'OJOTAS',CHINELA:'CHINELAS',CROC:'CROCS',NIKI:'NIKE',NEGRA:'NEGRO',BLANCA:'BLANCO',ROJA:'ROJO',AMARILLA:'AMARILLO',DAMA:'MUJER',NENE:'NINO',NENA:'NINO',NINA:'NINO',CHICO:'NINO',VARON:'HOMBRE',HOODIE:'BUZOS',BUSO:'BUZOS',GORRO:'GORR',GORRA:'GORR',JOGGING:'PANTALON',JOGGER:'PANTALON',CAMPERITA:'CAMPERAS'};
+const SIN={TENIS:'TENIS',CALZA:'CALZAS',CROC:'CROCS',NIKI:'NIKE',NEGRA:'NEGRO',BLANCA:'BLANCO',ROJA:'ROJO',AMARILLA:'AMARILLO',DAMA:'MUJER',NENE:'NINO',NENA:'NINO',NINA:'NINO',CHICO:'NINO',VARON:'HOMBRE',HOODIE:'BUZOS',BUSO:'BUZOS',GORRO:'GORR',GORRA:'GORR',JOGGING:'PANTALON',JOGGER:'PANTALON',CAMPERITA:'CAMPERAS'};
 const NADA=new Set(['DE','EN','PARA','LA','EL','LAS','LOS','CON','TALLE','UNA','UN','UNAS','UNOS','Y','NUMERO','HASTA']);
+// Qué es cada calzado. El sistema carga todo como "CALZADO …" y ahí se cuelan ojotas y botines:
+// primero manda el nombre, después la marca y al final la clase del sistema.
+const FAM={ZAPATILLA:'Zapatillas',ZAPA:'Zapatillas',BOTIN:'Botines',BOTINE:'Botines',OJOTA:'Ojotas',CHINELA:'Ojotas',CHANCLA:'Ojotas',CHANCLETA:'Ojotas',SANDALIA:'Sandalias',ZUECO:'Zuecos',SUECO:'Zuecos',BOTA:'Botas',BORCEGO:'Botas',ZAPATO:'Zapatos'};
+function familia(a){if(a[TIP]!=='Calzado')return'';const n=a.nom,m=a[MAR],c=a[CLA],es=x=>new RegExp(' ('+x+') ').test(n);
+ if(/ ZAPATILLA/.test(n))return'Zapatillas';
+ if(/ OJOTA/.test(n))return'Ojotas';
+ if(m==='VIAMO'&&es('BOTIN'))return'Botas';
+ if(/^BOTIN/.test(c)||es('BOTIN|B.CAMPO|SOCIETY|GOLETTO|SAN CIRO|STINGRAY|FG|SG|MG|TF|FXG')||(m==='PUMA'&&es('TT'))||(/^CALZADO/.test(c)&&a[DIS]==='FUTBOL'))return'Botines';
+ if(/ BORCEGO/.test(n)||es('BOOT|CHUKKA'))return'Botas';
+ if(m==='CROCS'&&es('PACER|NO HANDS|ECHO STORM|KINSALE'))return'Zapatillas';
+ if(es('ZAPATO|LOAFER')||(m==='CROCS'&&es('SANTA CRUZ|FLAT|KADEE|MOC')))return'Zapatos';
+ if(/^SANDAL/.test(c)||m==='BIRKENSTOCK'||es('SANDAL|PAPETE')||(m==='CROCS'&&es('BUCKLE')))return'Sandalias';
+ if(/^ZUECO/.test(c)||es('CLOG|CLG|MULE|ADIMULE'))return'Zuecos';
+ if(/^OJOTA/.test(c)||/^(HAVAIANA|BAGUNZA|RIDER)/.test(m)||/ ADILETTE/.test(n)||es('SLIDE|LEADCAT|POPCAT|COOL CAT|OFFCOURT|FLIP')||(m==='NIKE'&&es('CALM')))return'Ojotas';
+ if(m==='CROCS')return'Zuecos';
+ if(/^BO(TA|RC)/.test(c))return'Botas';
+ if(m==='DR MARTENS')return'Zapatos';
+ return m==='VARIOS'||m==='SPEEDO'?'Otros':'Zapatillas'}
+// Lo mismo con la ropa: "short" no trae calzas cortas ni "top" trae todo Topper
+const ROPA={REMERA:/^REMERA/,CAMPERA:/^CAMPERA/,CAMPERAS:/^CAMPERA/,BUZO:/^BUZO/,BUZOS:/^BUZO/,PANTALON:/^PANT(ALON|\/)/,PANTALONE:/^PANT(ALON|\/)/,SHORT:/^SHORT/,CALZAS:/^CALZAS/,MEDIA:/^MEDIAS/,CAMISETA:/^CAMISETA/,CAMISA:/^CAMISAS/,MALLA:/^MALLAS/,MUSCULOSA:/^MUSCULOSA/,TOP:/^TOP/},RR=Object.values(ROPA);
+const esRopa=(a,p)=>ROPA[p].test(a[CLA])||(p==='TOP'?a.nom.includes(' TOP '):a[TIP]!=='Calzado'&&a.nom.includes(' '+p)&&!RR.some(x=>x.test(a[CLA])));
 const raiz=t=>{const s=t.length>3?t.replace(/S$/,''):t;return SIN[t]||SIN[s]||s};
 
 // La misma foto en chico, servida por la propia web (igual que Vidriera)
@@ -125,7 +146,7 @@ function leer(q){let s=' '+norm(q.replace(/\$/g,' '))+' ',tal='',max=0;
   if(!tal&&/^\d{2}(,5)?$/.test(num)&&+num.replace(',','.')>=16&&+num.replace(',','.')<=52&&(pedido||!enNombre(p,pal))){tal=num;continue}
   if(!tal&&/^(XXS|XS|S|M|L|XL|XXL|XXXL|[2-5]XL)$/.test(p)){tal=p;continue}
   if(!NADA.has(p))out.push(raiz(p.replace(/[.,]+$/,'')))}
- return{pal:out.filter(Boolean),tal,max}}
+ return{pal:out.filter(p=>p&&!FAM[p]),fam:out.filter(p=>FAM[p]).map(p=>FAM[p]),tal,max}}
 // "pegasus 41" es el modelo, no el talle: sólo si alguno lo lleva así en el nombre
 function enNombre(num,pal){const otras=pal.filter(x=>x!==num&&!NADA.has(x)&&x.length>2);if(!otras.length)return false;
  const re=new RegExp('(^| )'+num.replace('.','\\.')+'( |$)');return D.arts.some(a=>re.test(a.nom)&&otras.every(o=>a.nom.includes(o)))}
@@ -141,10 +162,10 @@ function pasa(a,sin){return(!F.fav||FAV[cla(a)])&&(sin==='tip'||!F.tip||a[TIP]==
 let FAV={};try{FAV=JSON.parse(localStorage.getItem('favoritos'))||{}}catch(e){}
 const cla=a=>a[COD]+'|'+a[DES];
 function favo(k,v){if(FAV[k])delete FAV[k];else FAV[k]=v;try{localStorage.setItem('favoritos',JSON.stringify(FAV))}catch(e){}}
-let Q={pal:[],tal:'',max:0},base=[];
+let Q={pal:[],fam:[],tal:'',max:0},base=[];
 function buscar(){try{localStorage.setItem('zona',F.zon)}catch(e){}
  Q=leer($('#q').value);talQ=F.tal||Q.tal;
- base=D.arts.filter(a=>Q.pal.every(p=>a.txt.includes(' '+p)||(p.length>3&&a.txt.includes(p)))&&(!Q.max||(a[PRE]&&a[PRE]<=Q.max)));
+ base=D.arts.filter(a=>(!Q.fam.length||Q.fam.includes(a.fam)||(Q.fam.includes('Botines')&&a.nom.includes(' BOTIN ')))&&Q.pal.every(p=>ROPA[p]?esRopa(a,p):a.txt.includes(' '+p)||(p.length>3&&a.txt.includes(p)))&&(!Q.max||(a[PRE]&&a[PRE]<=Q.max)));
  V=[];for(const a of base){if(!pasa(a))continue;a.e=hay(a,talQ);if(a.e||F.fav)V.push(a)}
  V.sort((x,y)=>(y.e?1:0)-(x.e?1:0)||(y[FOT]?1:0)-(x[FOT]?1:0)||x.i-y.i);
  n=0;$('#mo').innerHTML='';pintar();mas();scrollTo(0,0)}
@@ -182,7 +203,7 @@ function filtros(){const g=(c,L)=>`<div class="gr">${L.map(x=>`<button class="c"
 // ── Producto ──
 // Parecidos: mismo tipo y público, que estén en el talle y la zona elegidos
 function parecidos(a){const w=new Set(a.nom.split(' ').filter(x=>x.length>3)),R=[];
- for(const b of D.arts){if(b===a||b[TIP]!==a[TIP]||!b[FOT]||!(b[GEN]===a[GEN]||(a[GEN]!=='Niño'&&b[GEN]==='Unisex')||(a[GEN]==='Unisex'&&b[GEN]!=='Niño')))continue;
+ for(const b of D.arts){if(b===a||b[TIP]!==a[TIP]||b.fam!==a.fam||!b[FOT]||!(b[GEN]===a[GEN]||(a[GEN]!=='Niño'&&b[GEN]==='Unisex')||(a[GEN]==='Unisex'&&b[GEN]!=='Niño')))continue;
   if(a[TIP]!=='Calzado'&&b[CLA]!==a[CLA])continue;
   let s=0;for(const x of w)if(b.nom.includes(' '+x+' '))s+=3;
   if(b[DIS]===a[DIS])s+=3;if(b[CLA]===a[CLA])s+=2;if(b[MAR]===a[MAR])s+=1;if(a[COL]&&b[COL]===a[COL])s+=2;
@@ -247,7 +268,7 @@ document.addEventListener('click',e=>{if(e.target.id==='sa')salir()});
 async function cargar(){if(NUBE&&!S)return salir();try{let j;if(NUBE)j=await deLaNube();else{const r=await fetch('/consultor/datos.json',{cache:'no-cache'});if(!r.ok)throw 0;j=await r.json()}if(j)usar(j)}
  catch(e){if(e!=='fuera'&&!D)$('#es').innerHTML='<span class="vi">No pude traer el stock. Fijate la conexión y volvé a abrir.</span>'}}
 function usar(j){if(D&&j.armado===D.armado)return;
-  j.arts.forEach((a,i)=>{a.i=i;a.nom=' '+norm(a[DES])+' ';a.txt=' '+norm([a[COD],a[DES],a[MAR],a[TIP],a[GEN]==='Unisex'?'Unisex Hombre Mujer':a[GEN],a[DIS],a[CLA],a[COL]].join(' '))+' '});
+  j.arts.forEach((a,i)=>{a.i=i;a.nom=' '+norm(a[DES])+' ';a.fam=familia(a);a.txt=' '+norm([a[COD],a[DES],a[MAR],a[TIP],a[GEN]==='Unisex'?'Unisex Hombre Mujer':a[GEN],a[DIS],a[CLA],a[COL]].join(' '))+' '});
   j.viejo=(Date.now()-new Date(j.corte+'T12:00:00'))/864e5>2.5;D=j;if(!document.querySelector('.ho.on'))buscar()}
 cargar();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Al volver a la app, y cada 15 minutos, mira si llegó un stock nuevo
