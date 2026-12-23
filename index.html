@@ -36,7 +36,6 @@ header{position:sticky;top:0;z-index:5;background:var(--f);padding:calc(10px + e
 .p .d b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
 .p .d span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.3;color:#4b4e55}
 .av{position:absolute;left:8px;top:8px;background:var(--ti);color:#fff;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:700}
-.av.u{background:#a8321b}
 .p:first-child{grid-column:span 2}.p:first-child .im{aspect-ratio:1.25}.p:first-child .d b{font:800 28px/1.1 'Bricolage Grotesque',sans-serif}.p:first-child .d span{font-size:15px}
 #va{padding:36px 4px;color:var(--mu);font-size:16px}#va b{display:block;color:var(--tx);font-size:20px;margin-bottom:6px}#va .c{margin:14px 6px 0 0;color:var(--tx)}
 .ho{position:fixed;inset:0;z-index:20;background:#000a;display:none}
@@ -62,7 +61,7 @@ select{width:100%;height:46px;border:1px solid var(--li);border-radius:10px;back
 .t[aria-pressed=true]{background:var(--ti);border-color:var(--ti);color:#fff}.t[aria-pressed=true] small{color:#d5d5d2}
 .lo{list-style:none;padding:0}
 .lo li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #d5d5d0;font-size:16px}
-.lo b{font-weight:700}.lo em{font-style:normal;color:#2c6a3f;font-weight:700;white-space:nowrap}.lo em.po{color:#8a5a00}.lo em.ul{color:#a8321b}
+.lo b{font-weight:700}.lo em{font-style:normal;color:#2c6a3f;font-weight:700;white-space:nowrap}.lo em.po{color:#8a5a00}
 .cs{background:#e3e3de;border-radius:10px;padding:12px;font-size:15px}
 .st{color:#55585f;font-size:13px;margin-top:14px}
 #en{min-height:100dvh;max-width:360px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px 4px}
@@ -127,16 +126,14 @@ const IG=[['S'],['XXL','2XL'],['XXXL','3XL']],igual=(a,b)=>a===b||IG.some(g=>g.i
 // La zona queda recordada en el dispositivo
 try{F.zon=localStorage.getItem('zona')||''}catch(e){}
 const enLoc=i=>F.loc!==''?i===+F.loc:!F.zon||D.locales[i][2]===F.zon;
-// ¿Está en ese talle (y local)? Devuelve el mejor aviso: 3 hay, 2 pocas, 1 última, 0 no
+// ¿Está en ese talle (y local)? Devuelve el mejor aviso: 3 hay, 2 pocas, 0 no
 function hay(a,tal){let m=0;for(const t of a[TAL]){if(tal&&!igual(t[0],tal))continue;for(const x of t[2])if(enLoc(x>>2))m=Math.max(m,x&3)}return m}
-// Una sola en dos locales no es "la última": en la tarjeta va "pocas"
-function cuantos(a,tal){let k=0;for(const t of a[TAL])if(!tal||igual(t[0],tal))for(const x of t[2])if(enLoc(x>>2))k++;return k}
 function pasa(a,sin){return(sin==='tip'||!F.tip||a[TIP]===F.tip)&&(sin==='gen'||!F.gen||a[GEN]===F.gen||(a[GEN]==='Unisex'&&F.gen!=='Niño'))&&(sin==='mar'||!F.mar||a[MAR]===F.mar)&&(sin==='col'||!F.col||a[COL]===F.col)&&(!F.pre||(a[PRE]&&a[PRE]<=+F.pre))}
 let Q={pal:[],tal:'',max:0},base=[];
 function buscar(){try{localStorage.setItem('zona',F.zon)}catch(e){}
  Q=leer($('#q').value);talQ=F.tal||Q.tal;
  base=D.arts.filter(a=>Q.pal.every(p=>a.txt.includes(' '+p)||(p.length>3&&a.txt.includes(p)))&&(!Q.max||(a[PRE]&&a[PRE]<=Q.max)));
- V=[];for(const a of base){if(!pasa(a))continue;a.e=hay(a,talQ);if(a.e===1&&cuantos(a,talQ)>1)a.e=2;if(a.e)V.push(a)}
+ V=[];for(const a of base){if(!pasa(a))continue;a.e=hay(a,talQ);if(a.e)V.push(a)}
  V.sort((x,y)=>(y[FOT]?1:0)-(x[FOT]?1:0)||x.i-y.i);
  n=0;$('#mo').innerHTML='';pintar();mas();scrollTo(0,0)}
 const nact=()=>Object.values(F).filter(Boolean).length;
@@ -148,9 +145,9 @@ function pintar(){
  const va=$('#va');va.hidden=!!V.length;if(!V.length){
   const cerca=talQ&&/^\d/.test(talQ)?[-1,-.5,.5,1].map(d=>String(parseFloat(talQ.replace(',','.'))+d).replace('.',',')).filter(t=>base.some(a=>pasa(a)&&hay(a,t))):[];
   const existe=talQ&&base.some(a=>pasa(a)&&a[TAL].some(t=>igual(t[0],talQ)));
-  va.innerHTML=`<b>${existe?'Sin disponibilidad segura':'No encontré nada'}</b>${existe?'Puede quedar algún par suelto en ese talle: consultá en el local.':'Probá con menos palabras o sacando filtros.'}<br>${cerca.map(t=>`<button class="c" data-t="${t}">Ver talle ${t}</button>`).join('')}${k?'<button class="c" data-l="1">Sacar filtros</button>':''}`}}
+  va.innerHTML=`<b>${existe?'No hay en talle '+esc(talQ)+(F.loc!==''?' en '+esc(D.locales[F.loc][0]):F.zon?' en '+esc(F.zon):''):'No encontré nada'}</b>${existe?'Puede haber en otros locales: sacá el filtro para verlos.':'Probá con menos palabras o sacando filtros.'}<br>${cerca.map(t=>`<button class="c" data-t="${t}">Ver talle ${t}</button>`).join('')}${k?'<button class="c" data-l="1">Sacar filtros</button>':''}`}}
 function mas(){if(!D||n>=V.length)return;const an=innerWidth<640?innerWidth/2:innerWidth/6,px=an*devicePixelRatio;
- $('#mo').insertAdjacentHTML('beforeend',V.slice(n,n+40).map((a,i)=>`<button class="p" data-i="${a.i}"><span class="im">${img(a[FOT],n+i?px:px*2,'')}${talQ&&a.e<3?`<span class="av ${a.e===1?'u':''}">${a.e===1?'Última unidad':'Pocas unidades'}</span>`:''}</span><span class="d"><b>${plata(a[PRE])}</b><span>${esc(a[DES])}</span></span></button>`).join(''));n+=40}
+ $('#mo').insertAdjacentHTML('beforeend',V.slice(n,n+40).map((a,i)=>`<button class="p" data-i="${a.i}"><span class="im">${img(a[FOT],n+i?px:px*2,'')}${talQ&&a.e<3?`<span class="av">Pocas unidades</span>`:''}</span><span class="d"><b>${plata(a[PRE])}</b><span>${esc(a[DES])}</span></span></button>`).join(''));n+=40}
 new IntersectionObserver(e=>{if(e[0].isIntersecting)mas()},{rootMargin:'900px'}).observe($('#fin'));
 
 // ── Filtros ──
@@ -171,8 +168,8 @@ function filtros(){const g=(c,L)=>`<div class="gr">${L.map(x=>`<button class="c"
 let A=null,tF='';
 function ficha(){const a=A,t=a[TAL].find(x=>igual(x[0],tF)),aca=x=>!F.zon||D.locales[x>>2][2]===F.zon,ls=t?t[2].filter(aca):[],don=F.zon?' en '+F.zon:'',p=$('#fi .pa'),y=p.scrollTop;
  let L='';if(!t)L='<p class="cs">Elegí un talle para ver en qué locales está.</p>';
- else if(!ls.length)L=`<p class="cs"><b>Sin disponibilidad segura en talle ${esc(t[0]+(don&&' '+don.trim()))}.</b> ${t[2].length?'Hay en otras zonas.':'Puede quedar algún par suelto: consultá en el local.'}</p>${t[2].length?'<button class="t" data-o="1" style="margin-top:10px">Ver las otras zonas</button>':''}`;
- else L=`<ul class="lo">${ls.sort((x,z)=>(F.loc!==''?((z>>2)===+F.loc)-((x>>2)===+F.loc):0)||(z&3)-(x&3)||D.locales[x>>2][0].localeCompare(D.locales[z>>2][0],'es')).map(x=>`<li><b>${esc(D.locales[x>>2][0])}</b><em class="${['','ul','po',''][x&3]}">${['','Última unidad','Pocas unidades','Hay'][x&3]}</em></li>`).join('')}</ul>`;
+ else if(!ls.length)L=`<p class="cs"><b>No hay en talle ${esc(t[0]+don)}.</b> Hay en otras zonas.</p><button class="t" data-o="1" style="margin-top:10px">Ver las otras zonas</button>`;
+ else L=`<ul class="lo">${ls.sort((x,z)=>(F.loc!==''?((z>>2)===+F.loc)-((x>>2)===+F.loc):0)||(z&3)-(x&3)||D.locales[x>>2][0].localeCompare(D.locales[z>>2][0],'es')).map(x=>`<li><b>${esc(D.locales[x>>2][0])}</b><em class="${(x&3)<3?'po':''}">${(x&3)<3?'Pocas unidades':'Hay'}</em></li>`).join('')}</ul>`;
  p.innerHTML=`<button class="x" data-z="1" aria-label="Cerrar">✕</button><div class="fo">${img(a[FOT],900,a[DES])}</div><h2>${esc(a[DES])}</h2><p class="su">${esc([a[MAR],a[GEN],a[COL],a[COD]].filter(Boolean).join(' · '))}</p><p class="pr">${plata(a[PRE])}</p>
  <h3>Talles</h3><div class="gr">${a[TAL].map(x=>`<button class="t ${x[2].some(aca)?'':'no'}" data-ta="${esc(x[0])}" aria-pressed="${x===t}">${esc(x[0])}${x[1]?`<small>${esc(x[1])}</small>`:''}</button>`).join('')}</div>
  <h3>${ls.length?`Locales con ${esc(t[0]+don)}`:'Locales'}</h3>${L}<p class="st">Stock al ${esc(D.hasta)}. Antes de ir, confirmá con el local.</p>`;p.scrollTop=y}
