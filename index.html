@@ -36,6 +36,7 @@ header{position:sticky;top:0;z-index:5;background:var(--f);padding:calc(10px + e
 .p .d b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
 .p .d span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.3;color:#4b4e55}
 .av{position:absolute;left:8px;top:8px;background:var(--ti);color:#fff;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:700}
+.p .es{position:absolute;right:8px;top:4px;font-size:20px;color:#a87a00}
 .p:first-child{grid-column:span 2}.p:first-child .im{aspect-ratio:1.25}.p:first-child .d b{font:800 28px/1.1 'Bricolage Grotesque',sans-serif}.p:first-child .d span{font-size:15px}
 #va{padding:36px 4px;color:var(--mu);font-size:16px}#va b{display:block;color:var(--tx);font-size:20px;margin-bottom:6px}#va .c{margin:14px 6px 0 0;color:var(--tx)}
 .ho{position:fixed;inset:0;z-index:20;background:#000a;display:none}
@@ -62,6 +63,13 @@ select{width:100%;height:46px;border:1px solid var(--li);border-radius:10px;back
 .lo{list-style:none;padding:0}
 .lo li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #d5d5d0;font-size:16px}
 .lo b{font-weight:700}.lo em{font-style:normal;color:#2c6a3f;font-weight:700;white-space:nowrap}.lo em.po{color:#8a5a00}
+.lo small{display:block;font-weight:400;font-size:13.5px;color:#55585f}
+#fi .fv{position:absolute;left:12px;top:12px;z-index:3;width:44px;height:44px;border-radius:99px;border:0;background:#fff;color:#8a6200;font-size:24px;line-height:1}
+.wa{display:block;margin-top:14px;background:#1c6b45;color:#fff;border-radius:12px;padding:14px;text-align:center;font-weight:700;text-decoration:none}
+.sm{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px}
+.sm button{flex:none;width:132px;border:0;background:none;text-align:left;padding:0;font-size:12.5px;line-height:1.3;color:#4b4e55;display:flex;flex-direction:column}
+.sm span{display:block;width:132px;height:132px;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:6px}.sm img{width:100%;height:100%;object-fit:contain}.sm .sf{height:100%;display:grid;place-items:center}
+.sm b{font-size:15px;color:var(--ti)}
 .cs{background:#e3e3de;border-radius:10px;padding:12px;font-size:15px}
 .st{color:#55585f;font-size:13px;margin-top:14px}
 #en{min-height:100dvh;max-width:360px;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px 4px}
@@ -92,7 +100,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9,.&]+/g,' ').trim();
 const plata=n=>n?'$'+n.toLocaleString('es-AR'):'Sin precio';
 const COD=0,DES=1,MAR=2,TIP=3,GEN=4,DIS=5,CLA=6,COL=7,PRE=8,FOT=9,TAL=10;
-let D=null,V=[],n=0,F={zon:'',tip:'',gen:'',mar:'',tal:'',loc:'',col:'',pre:''},talQ='';
+let D=null,V=[],n=0,F={zon:'',tip:'',gen:'',mar:'',tal:'',loc:'',col:'',pre:'',fav:''},talQ='';
 // Cómo lo dice la gente → cómo está cargado
 const SIN={ZAPATILLA:'CALZADO',ZAPA:'CALZADO',TENI:'CALZADO',CALZADO:'CALZADO',BOTINE:'BOTIN',OJOTA:'OJOTAS',CHINELA:'CHINELAS',CROC:'CROCS',NIKI:'NIKE',NEGRA:'NEGRO',BLANCA:'BLANCO',ROJA:'ROJO',AMARILLA:'AMARILLO',DAMA:'MUJER',NENE:'NINO',NENA:'NINO',NINA:'NINO',CHICO:'NINO',VARON:'HOMBRE',HOODIE:'BUZOS',BUSO:'BUZOS',GORRO:'GORR',GORRA:'GORR',JOGGING:'PANTALON',JOGGER:'PANTALON',CAMPERITA:'CAMPERAS'};
 const NADA=new Set(['DE','EN','PARA','LA','EL','LAS','LOS','CON','TALLE','UNA','UN','UNAS','UNOS','Y','NUMERO','HASTA']);
@@ -128,26 +136,33 @@ try{F.zon=localStorage.getItem('zona')||''}catch(e){}
 const enLoc=i=>F.loc!==''?i===+F.loc:!F.zon||D.locales[i][2]===F.zon;
 // ¿Está en ese talle (y local)? Devuelve el mejor aviso: 3 hay, 2 pocas, 0 no
 function hay(a,tal){let m=0;for(const t of a[TAL]){if(tal&&!igual(t[0],tal))continue;for(const x of t[2])if(enLoc(x>>2))m=Math.max(m,x&3)}return m}
-function pasa(a,sin){return(sin==='tip'||!F.tip||a[TIP]===F.tip)&&(sin==='gen'||!F.gen||a[GEN]===F.gen||(a[GEN]==='Unisex'&&F.gen!=='Niño'))&&(sin==='mar'||!F.mar||a[MAR]===F.mar)&&(sin==='col'||!F.col||a[COL]===F.col)&&(!F.pre||(a[PRE]&&a[PRE]<=+F.pre))}
+function pasa(a,sin){return(!F.fav||FAV[cla(a)])&&(sin==='tip'||!F.tip||a[TIP]===F.tip)&&(sin==='gen'||!F.gen||a[GEN]===F.gen||(a[GEN]==='Unisex'&&F.gen!=='Niño'))&&(sin==='mar'||!F.mar||a[MAR]===F.mar)&&(sin==='col'||!F.col||a[COL]===F.col)&&(!F.pre||(a[PRE]&&a[PRE]<=+F.pre))}
+// Favoritos: quedan en este dispositivo
+let FAV={};try{FAV=JSON.parse(localStorage.getItem('favoritos'))||{}}catch(e){}
+const cla=a=>a[COD]+'|'+a[DES];
+function favo(k,v){if(FAV[k])delete FAV[k];else FAV[k]=v;try{localStorage.setItem('favoritos',JSON.stringify(FAV))}catch(e){}}
 let Q={pal:[],tal:'',max:0},base=[];
 function buscar(){try{localStorage.setItem('zona',F.zon)}catch(e){}
  Q=leer($('#q').value);talQ=F.tal||Q.tal;
  base=D.arts.filter(a=>Q.pal.every(p=>a.txt.includes(' '+p)||(p.length>3&&a.txt.includes(p)))&&(!Q.max||(a[PRE]&&a[PRE]<=Q.max)));
- V=[];for(const a of base){if(!pasa(a))continue;a.e=hay(a,talQ);if(a.e)V.push(a)}
- V.sort((x,y)=>(y[FOT]?1:0)-(x[FOT]?1:0)||x.i-y.i);
+ V=[];for(const a of base){if(!pasa(a))continue;a.e=hay(a,talQ);if(a.e||F.fav)V.push(a)}
+ V.sort((x,y)=>(y.e?1:0)-(x.e?1:0)||(y[FOT]?1:0)-(x[FOT]?1:0)||x.i-y.i);
  n=0;$('#mo').innerHTML='';pintar();mas();scrollTo(0,0)}
 const nact=()=>Object.values(F).filter(Boolean).length;
 function pintar(){
  const v=D.viejo?`<span class="vi">Stock al ${esc(D.hasta)}: no se actualizó</span>`:`<span>Stock al ${esc(D.hasta)}</span>`;
  $('#es').innerHTML=`<span><b>${V.length.toLocaleString('es-AR')}</b> ${V.length===1?'producto':'productos'}${talQ?' en talle <b>'+esc(talQ)+'</b>':''}${F.loc!==''?' en <b>'+esc(D.locales[F.loc][0])+'</b>':F.zon?' en <b>'+esc(F.zon)+'</b>':''}</span>${v}`;
  const k=nact();$('#bf').textContent=k?'Filtros · '+k:'Filtros';$('#bf').classList.toggle('on',!!k);
- $('#ra').innerHTML=[['zon','Mar del Plata'],['tip','Calzado'],['tip','Indumentaria'],['tip','Accesorios'],['gen','Hombre'],['gen','Mujer'],['gen','Niño']].map(([c,x])=>`<button class="c" data-c="${c}" data-x="${x}" aria-pressed="${F[c]===x}">${x}</button>`).join('');
- const va=$('#va');va.hidden=!!V.length;if(!V.length){
+ $('#ra').innerHTML=[['zon','Mar del Plata'],['fav','★ Favoritos'],['tip','Calzado'],['tip','Indumentaria'],['tip','Accesorios'],['gen','Hombre'],['gen','Mujer'],['gen','Niño']].map(([c,x])=>`<button class="c" data-c="${c}" data-x="${x}" aria-pressed="${F[c]===x}">${x}</button>`).join('');
+ const va=$('#va'),vis=new Set(D.arts.map(cla)),idos=F.fav?Object.keys(FAV).filter(k=>!vis.has(k)):[];va.hidden=!!V.length&&!idos.length;
+ if(idos.length)va.innerHTML=`<b>Ya no quedan en ningún local</b>${idos.map(k=>`${esc(FAV[k])} <button class="c" data-q="${esc(k)}">Quitar</button>`).join('<br>')}`;
+ else if(F.fav&&!Object.keys(FAV).length)va.innerHTML='<b>Todavía no guardaste favoritos</b>Abrí un producto y tocá la estrella.<br><button class="c" data-c="fav" data-x="★ Favoritos">Ver todos los productos</button>';
+ else if(!V.length){
   const cerca=talQ&&/^\d/.test(talQ)?[-1,-.5,.5,1].map(d=>String(parseFloat(talQ.replace(',','.'))+d).replace('.',',')).filter(t=>base.some(a=>pasa(a)&&hay(a,t))):[];
   const existe=talQ&&base.some(a=>pasa(a)&&a[TAL].some(t=>igual(t[0],talQ)));
   va.innerHTML=`<b>${existe?'No hay en talle '+esc(talQ)+(F.loc!==''?' en '+esc(D.locales[F.loc][0]):F.zon?' en '+esc(F.zon):''):'No encontré nada'}</b>${existe?'Puede haber en otros locales: sacá el filtro para verlos.':'Probá con menos palabras o sacando filtros.'}<br>${cerca.map(t=>`<button class="c" data-t="${t}">Ver talle ${t}</button>`).join('')}${k?'<button class="c" data-l="1">Sacar filtros</button>':''}`}}
 function mas(){if(!D||n>=V.length)return;const an=innerWidth<640?innerWidth/2:innerWidth/6,px=an*devicePixelRatio;
- $('#mo').insertAdjacentHTML('beforeend',V.slice(n,n+40).map((a,i)=>`<button class="p" data-i="${a.i}"><span class="im">${img(a[FOT],n+i?px:px*2,'')}${talQ&&a.e<3?`<span class="av">Pocas unidades</span>`:''}</span><span class="d"><b>${plata(a[PRE])}</b><span>${esc(a[DES])}</span></span></button>`).join(''));n+=40}
+ $('#mo').insertAdjacentHTML('beforeend',V.slice(n,n+40).map((a,i)=>`<button class="p" data-i="${a.i}"><span class="im">${img(a[FOT],n+i?px:px*2,'')}${!a.e?`<span class="av">No hay${talQ?' en '+esc(talQ):F.loc!==''||F.zon?' en esta zona':''}</span>`:talQ&&a.e<3?'<span class="av">Pocas unidades</span>':''}${FAV[cla(a)]?'<span class="es">★</span>':''}</span><span class="d"><b>${plata(a[PRE])}</b><span>${esc(a[DES])}</span></span></button>`).join(''));n+=40}
 new IntersectionObserver(e=>{if(e[0].isIntersecting)mas()},{rootMargin:'900px'}).observe($('#fin'));
 
 // ── Filtros ──
@@ -165,14 +180,31 @@ function filtros(){const g=(c,L)=>`<div class="gr">${L.map(x=>`<button class="c"
  <h3>Precio</h3>${g('pre',['50000','100000','150000','200000'])}<h3>Color</h3>${g('col',col)}
  <div class="pie"><button data-l="1">Limpiar</button><button class="ok" data-z="1">Ver ${V.length.toLocaleString('es-AR')}</button></div>${NUBE?'<button id="sa">Cerrar sesión en este dispositivo</button>':''}`;p.scrollTop=y}
 // ── Producto ──
+// Parecidos: mismo tipo y público, que estén en el talle y la zona elegidos
+function parecidos(a){const w=new Set(a.nom.split(' ').filter(x=>x.length>3)),R=[];
+ for(const b of D.arts){if(b===a||b[TIP]!==a[TIP]||!b[FOT]||!(b[GEN]===a[GEN]||(a[GEN]!=='Niño'&&b[GEN]==='Unisex')||(a[GEN]==='Unisex'&&b[GEN]!=='Niño')))continue;
+  if(a[TIP]!=='Calzado'&&b[CLA]!==a[CLA])continue;
+  let s=0;for(const x of w)if(b.nom.includes(' '+x+' '))s+=3;
+  if(b[DIS]===a[DIS])s+=3;if(b[CLA]===a[CLA])s+=2;if(b[MAR]===a[MAR])s+=1;if(a[COL]&&b[COL]===a[COL])s+=2;
+  if(a[PRE]&&b[PRE]){const r=b[PRE]/a[PRE];if(r>.7&&r<1.4)s+=2}
+  if(s>=5)R.push([s,b])}
+ R.sort((x,y)=>y[0]-x[0]||x[1].i-y[1].i);const out=[],m=new Map();
+ for(const [,b] of R){const k=b.nom.trim().split(' ').slice(0,3).join(' ');if((m.get(k)||0)>1||!hay(b,tF))continue;m.set(k,(m.get(k)||0)+1);out.push(b);if(out.length===10)break}return out}
+// Texto para WhatsApp: si está en muchos locales, van los primeros 12
+function mensaje(a,t,ls){const T=['*'+a[DES]+'*',a[MAR]+' · '+a[COD],plata(a[PRE])];
+ if(t&&ls.length){T.push('','Talle '+t[0]+(t[1]?' ('+t[1]+')':'')+':');
+  for(const x of ls.slice(0,12)){const l=D.locales[x>>2];T.push('• '+l[0]+(l[3]?' - '+l[3]:'')+((x&3)<3?' (pocas unidades)':''))}
+  if(ls.length>12)T.push('y '+(ls.length-12)+' locales más')}
+ else T.push('','Talles: '+a[TAL].filter(x=>x[2].some(y=>!F.zon||D.locales[y>>2][2]===F.zon)).map(x=>x[0]).join(', ')+(F.zon?' (en '+F.zon+')':''));
+ T.push('','Stock al '+D.hasta+'. Confirmar con el local antes de ir.');return 'https://wa.me/?text='+encodeURIComponent(T.join('\n'))}
 let A=null,tF='';
-function ficha(){const a=A,t=a[TAL].find(x=>igual(x[0],tF)),aca=x=>!F.zon||D.locales[x>>2][2]===F.zon,ls=t?t[2].filter(aca):[],don=F.zon?' en '+F.zon:'',p=$('#fi .pa'),y=p.scrollTop;
+function ficha(){const a=A,t=a[TAL].find(x=>igual(x[0],tF)),aca=x=>!F.zon||D.locales[x>>2][2]===F.zon,ls=t?t[2].filter(aca):[],don=F.zon?' en '+F.zon:'',sim=parecidos(a),p=$('#fi .pa'),y=p.scrollTop;
  let L='';if(!t)L='<p class="cs">Elegí un talle para ver en qué locales está.</p>';
  else if(!ls.length)L=`<p class="cs"><b>No hay en talle ${esc(t[0]+don)}.</b> Hay en otras zonas.</p><button class="t" data-o="1" style="margin-top:10px">Ver las otras zonas</button>`;
- else L=`<ul class="lo">${ls.sort((x,z)=>(F.loc!==''?((z>>2)===+F.loc)-((x>>2)===+F.loc):0)||(z&3)-(x&3)||D.locales[x>>2][0].localeCompare(D.locales[z>>2][0],'es')).map(x=>`<li><b>${esc(D.locales[x>>2][0])}</b><em class="${(x&3)<3?'po':''}">${(x&3)<3?'Pocas unidades':'Hay'}</em></li>`).join('')}</ul>`;
- p.innerHTML=`<button class="x" data-z="1" aria-label="Cerrar">✕</button><div class="fo">${img(a[FOT],900,a[DES])}</div><h2>${esc(a[DES])}</h2><p class="su">${esc([a[MAR],a[GEN],a[COL],a[COD]].filter(Boolean).join(' · '))}</p><p class="pr">${plata(a[PRE])}</p>
+ else L=`<ul class="lo">${ls.sort((x,z)=>(F.loc!==''?((z>>2)===+F.loc)-((x>>2)===+F.loc):0)||(z&3)-(x&3)||D.locales[x>>2][0].localeCompare(D.locales[z>>2][0],'es')).map(x=>`<li><b>${esc(D.locales[x>>2][0])}${D.locales[x>>2][3]?`<small>${esc(D.locales[x>>2][3])}</small>`:''}</b><em class="${(x&3)<3?'po':''}">${(x&3)<3?'Pocas unidades':'Hay'}</em></li>`).join('')}</ul>`;
+ p.innerHTML=`<button class="x" data-z="1" aria-label="Cerrar">✕</button><button class="fv" data-f="1" aria-pressed="${!!FAV[cla(a)]}" aria-label="Favorito">${FAV[cla(a)]?'★':'☆'}</button><div class="fo">${img(a[FOT],900,a[DES])}</div><h2>${esc(a[DES])}</h2><p class="su">${esc([a[MAR],a[GEN],a[COL],a[COD]].filter(Boolean).join(' · '))}</p><p class="pr">${plata(a[PRE])}</p>
  <h3>Talles</h3><div class="gr">${a[TAL].map(x=>`<button class="t ${x[2].some(aca)?'':'no'}" data-ta="${esc(x[0])}" aria-pressed="${x===t}">${esc(x[0])}${x[1]?`<small>${esc(x[1])}</small>`:''}</button>`).join('')}</div>
- <h3>${ls.length?`Locales con ${esc(t[0]+don)}`:'Locales'}</h3>${L}<p class="st">Stock al ${esc(D.hasta)}. Antes de ir, confirmá con el local.</p>`;p.scrollTop=y}
+ <h3>${ls.length?`Locales con ${esc(t[0]+don)}`:'Locales'}</h3>${L}<p class="st">Stock al ${esc(D.hasta)}. Antes de ir, confirmá con el local.</p>${ls.length||!t?`<a class="wa" target="_blank" rel="noopener" href="${esc(mensaje(a,t,ls))}">Compartir por WhatsApp</a>`:''}${sim.length?`<h3>También te puede gustar${t?' en '+esc(t[0]):''}</h3><div class="sm">${sim.map(b=>`<button data-s="${b.i}"><span>${img(b[FOT],150,'')}</span><b>${plata(b[PRE])}</b>${esc(b[DES])}</button>`).join('')}</div>`:''}`;p.scrollTop=y}
 function abrir(id){$(id).classList.add('on');document.body.style.overflow='hidden';history.pushState({h:1},'');$(id+' .pa').scrollTop=0;$(id+' button')?.focus({preventScroll:true})}
 function cerrar(){document.querySelectorAll('.ho').forEach(h=>h.classList.remove('on'));document.body.style.overflow=''}
 addEventListener('popstate',cerrar);const atras=()=>{if(document.querySelector('.ho.on'))history.back()};
@@ -184,6 +216,9 @@ document.addEventListener('click',e=>{if(!D)return;const b=e.target.closest('but
  else if(d.l){for(const k in F)F[k]='';buscar();if(b.closest('#ff'))filtros()}
  else if(d.t){F.tal='';$('#q').value=Q.tal?$('#q').value.replace(new RegExp('(^|\\s)'+Q.tal.replace(',','[.,]')+'(?=\\s|$)','i'),'$1'+d.t):$('#q').value+' '+d.t;buscar()}
  else if(d.ta){tF=d.ta;ficha()}else if(d.o){F.zon='';ficha();buscar()}else if(d.z)atras()
+ else if(d.s){A=D.arts[d.s];ficha();$('#fi .pa').scrollTop=0}
+ else if(d.f){favo(cla(A),A[DES]);ficha();const y=scrollY,m=n;if(F.fav)buscar();else{n=0;$('#mo').innerHTML='';while(n<m)mas();scrollTo(0,y)}$('#fi .fv').focus({preventScroll:true})}
+ else if(d.q){favo(d.q);buscar()}
  else if(d.i){A=D.arts[d.i];tF=talQ;ficha();abrir('#fi')}});
 document.addEventListener('change',e=>{if(e.target.id==='sl')F.loc=e.target.value;else if(e.target.id==='sm')F.mar=e.target.value;else return;buscar();filtros()});
 let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>D&&buscar(),180)});
