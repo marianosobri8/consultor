@@ -196,7 +196,7 @@ function mensaje(a,t,ls){const T=['*'+a[DES]+'*',a[MAR]+' · '+a[COD],plata(a[PR
   for(const x of ls.slice(0,12)){const l=D.locales[x>>2];T.push('• '+l[0]+(l[3]?' - '+l[3]:'')+((x&3)<3?' (pocas unidades)':''))}
   if(ls.length>12)T.push('y '+(ls.length-12)+' locales más')}
  else T.push('','Talles: '+a[TAL].filter(x=>x[2].some(y=>!F.zon||D.locales[y>>2][2]===F.zon)).map(x=>x[0]).join(', ')+(F.zon?' (en '+F.zon+')':''));
- T.push('','Stock al '+D.hasta+'. Confirmar con el local antes de ir.');return 'https://wa.me/?text='+encodeURIComponent(T.join('\n'))}
+ T.push('','Stock al '+D.hasta);return 'https://wa.me/?text='+encodeURIComponent(T.join('\n'))}
 let A=null,tF='';
 function ficha(){const a=A,t=a[TAL].find(x=>igual(x[0],tF)),aca=x=>!F.zon||D.locales[x>>2][2]===F.zon,ls=t?t[2].filter(aca):[],don=F.zon?' en '+F.zon:'',sim=parecidos(a),p=$('#fi .pa'),y=p.scrollTop;
  let L='';if(!t)L='<p class="cs">Elegí un talle para ver en qué locales está.</p>';
