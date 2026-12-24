@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Consultor de stock</title>
 <meta name="theme-color" content="#15130F"><meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://snxyimfmdipeqybfhasj.supabase.co; base-uri 'none'; form-action 'none'"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://snxyimfmdipeqybfhasj.supabase.co; base-uri 'none'; form-action 'none'"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
@@ -20,6 +20,10 @@ header{position:sticky;top:0;z-index:5;background:var(--f);padding:calc(10px + e
 #q{flex:1;min-width:0;height:48px;border:1px solid var(--li);border-radius:12px;background:var(--f2);padding:0 14px;-webkit-appearance:none}
 #q::placeholder{color:var(--mu)}
 #bf{height:48px;border:1px solid var(--li);border-radius:12px;background:var(--f2);padding:0 16px;font-weight:700;white-space:nowrap}
+#bc{width:50px;height:48px;flex:none;border:1px solid var(--li);border-radius:12px;background:var(--f2);display:grid;place-items:center;padding:0}#bc svg,.op svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#tf{display:flex;gap:12px;align-items:center;background:var(--f2);border:1px solid var(--li);border-radius:12px;padding:8px;margin:8px 0 4px;font-size:14px;line-height:1.35;color:var(--mu)}#tf canvas{width:64px;height:64px;border-radius:8px;flex:none;background:#fff}#tf div{flex:1;min-width:0}#tf b{display:block;color:var(--tx);font-size:15px}#tf button{flex:none;height:44px;padding:0 12px;border:1px solid var(--li);border-radius:10px;background:none;font-weight:700;font-size:14px}
+#tf i{display:block;height:6px;border-radius:9px;background:var(--li);margin-top:7px;overflow:hidden}#tf i::after{content:'';display:block;height:100%;width:var(--p,0%);background:var(--ac)}
+.op{display:flex;align-items:center;gap:12px;width:100%;height:56px;margin-top:10px;padding:0 16px;border:1px solid var(--li);border-radius:12px;background:none;font-weight:700;font-size:16px}.op.ok{background:var(--ac);border-color:var(--ac);color:var(--ta)}#ho p{color:var(--mu);font-size:15px;margin-top:10px}
 #bf.on{background:var(--ac);border-color:var(--ac);color:var(--ta)}
 .ch{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-top:8px}
 .ch::-webkit-scrollbar{display:none}
@@ -87,13 +91,20 @@ body.fuera>:not(#en){display:none}#sa{background:none;border:0;text-decoration:u
  <label>Clave<input name="c" type="password" autocomplete="current-password" required></label>
  <button>Entrar</button><p id="er" role="alert"></p></form>
 <header>
- <div class="bu"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar" placeholder="samba 42, campera negra M…"><button id="bf">Filtros</button></div>
+ <div class="bu"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar" placeholder="samba 42, campera negra M…"><button id="bc" aria-label="Buscar con una foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3.2L9 5h6l1.8 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.600"/></svg></button><button id="bf">Filtros</button></div>
  <div class="ch" id="ra"></div>
 </header>
+<div id="tf" hidden><canvas width="128" height="128"></canvas><div role="status"></div><button data-nf="1">Quitar</button></div>
 <div id="es" role="status"><span>Cargando el stock…</span></div>
 <main id="mo"></main><div id="va" hidden></div><div id="fin"></div>
 <div class="ho" id="ff"><div class="pa" role="dialog" aria-modal="true" aria-label="Filtros"></div></div>
 <div class="ho" id="fi"><div class="pa" role="dialog" aria-modal="true" aria-label="Producto"></div></div>
+<div class="ho" id="ho"><div class="pa" role="dialog" aria-modal="true" aria-label="Buscar con una foto"><h2 class="tit">Buscar con una foto</h2>
+ <p>Sacala de costado, con la zapatilla en el centro y ocupando casi toda la pantalla. Por ahora encuentra sólo calzado.</p>
+ <button class="op ok" data-ca="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h3.200L9 5h6l1.800 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.600"/></svg>Sacar una foto</button>
+ <button class="op" data-ca="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.500"/><path d="M3.500 17l5-5 4 4 3-3 5 4.500"/><circle cx="15.500" cy="8.500" r="1.300"/></svg>Elegir de la galería</button>
+ <p id="pv">La primera vez baja unos 110 MB: mejor con wifi. Después queda guardado en el teléfono.</p></div></div>
+<input type="file" id="f1" accept="image/*" capture="environment" hidden><input type="file" id="f2" accept="image/*" hidden>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -162,17 +173,18 @@ function pasa(a,sin){return(!F.fav||FAV[cla(a)])&&(sin==='tip'||!F.tip||a[TIP]==
 let FAV={};try{FAV=JSON.parse(localStorage.getItem('favoritos'))||{}}catch(e){}
 const cla=a=>a[COD]+'|'+a[DES];
 function favo(k,v){if(FAV[k])delete FAV[k];else FAV[k]=v;try{localStorage.setItem('favoritos',JSON.stringify(FAV))}catch(e){}}
-let Q={pal:[],fam:[],tal:'',max:0},base=[];
+let Q={pal:[],fam:[],tal:'',max:0},base=[],FO=null;   // FO: puntaje de cada calzado contra la foto
 function buscar(){try{localStorage.setItem('zona',F.zon)}catch(e){}
  Q=leer($('#q').value);talQ=F.tal||Q.tal;
- base=D.arts.filter(a=>(!Q.fam.length||Q.fam.includes(a.fam)||(Q.fam.includes('Botines')&&a.nom.includes(' BOTIN ')))&&Q.pal.every(p=>ROPA[p]?esRopa(a,p):a.txt.includes(' '+p)||(p.length>3&&a.txt.includes(p)))&&(!Q.max||(a[PRE]&&a[PRE]<=Q.max)));
- V=[];for(const a of base){if(!pasa(a))continue;a.e=hay(a,talQ);if(a.e||F.fav)V.push(a)}
+ base=D.arts.filter(a=>(!FO||FO.has(cla(a)))&&(!Q.fam.length||Q.fam.includes(a.fam)||(Q.fam.includes('Botines')&&a.nom.includes(' BOTIN ')))&&Q.pal.every(p=>ROPA[p]?esRopa(a,p):a.txt.includes(' '+p)||(p.length>3&&a.txt.includes(p)))&&(!Q.max||(a[PRE]&&a[PRE]<=Q.max)));
+ V=[];for(const a of base){if(!pasa(a))continue;a.e=hay(a,talQ);if(a.e||F.fav||FO)V.push(a)}
  V.sort((x,y)=>(y.e?1:0)-(x.e?1:0)||(y[FOT]?1:0)-(x[FOT]?1:0)||x.i-y.i);
+ if(FO)V=V.sort((x,y)=>FO.get(cla(y))-FO.get(cla(x))||x.i-y.i).slice(0,24);
  n=0;$('#mo').innerHTML='';pintar();mas();scrollTo(0,0)}
 const nact=()=>Object.values(F).filter(Boolean).length;
 function pintar(){
  const v=D.viejo?`<span class="vi">Stock al ${esc(D.hasta)}: no se actualizó</span>`:`<span>Stock al ${esc(D.hasta)}</span>`;
- $('#es').innerHTML=`<span><b>${V.length.toLocaleString('es-AR')}</b> ${V.length===1?'producto':'productos'}${talQ?' en talle <b>'+esc(talQ)+'</b>':''}${F.loc!==''?' en <b>'+esc(D.locales[F.loc][0])+'</b>':F.zon?' en <b>'+esc(F.zon)+'</b>':''}</span>${v}`;
+ $('#es').innerHTML=`<span>${FO?'Los <b>'+V.length+'</b> más parecidos':`<b>${V.length.toLocaleString('es-AR')}</b> ${V.length===1?'producto':'productos'}`}${talQ?' en talle <b>'+esc(talQ)+'</b>':''}${F.loc!==''?' en <b>'+esc(D.locales[F.loc][0])+'</b>':F.zon?' en <b>'+esc(F.zon)+'</b>':''}</span>${v}`;
  const k=nact();$('#bf').textContent=k?'Filtros · '+k:'Filtros';$('#bf').classList.toggle('on',!!k);
  $('#ra').innerHTML=[['zon','Mar del Plata'],['fav','★ Favoritos'],['tip','Calzado'],['tip','Indumentaria'],['tip','Accesorios'],['gen','Hombre'],['gen','Mujer'],['gen','Niño']].map(([c,x])=>`<button class="c" data-c="${c}" data-x="${x}" aria-pressed="${F[c]===x}">${x}</button>`).join('');
  const va=$('#va'),vis=new Set(D.arts.map(cla)),idos=F.fav?Object.keys(FAV).filter(k=>!vis.has(k)):[];va.hidden=!!V.length&&!idos.length;
@@ -232,7 +244,10 @@ addEventListener('popstate',cerrar);const atras=()=>{if(document.querySelector('
 addEventListener('keydown',e=>{if(e.key==='Escape')atras();if(e.key==='Enter'&&e.target.id==='q')e.target.blur()});
 document.addEventListener('click',e=>{if(!D)return;const b=e.target.closest('button');
  if(!b){if(e.target.classList.contains('ho'))atras();return}const d=b.dataset;
- if(b.id==='bf'){filtros();abrir('#ff')}
+ if(b.id==='bc'){$('#pv').hidden=leyo;abrir('#ho')}
+ else if(d.ca)$('#f'+d.ca).click()
+ else if(d.nf){quitarFoto();buscar()}
+ else if(b.id==='bf'){filtros();abrir('#ff')}
  else if(d.c){F[d.c]=F[d.c]===d.x?'':d.x;if(d.c==='zon')F.loc='';buscar();if(b.closest('#ff'))filtros()}
  else if(d.l){for(const k in F)F[k]='';buscar();if(b.closest('#ff'))filtros()}
  else if(d.t){F.tal='';$('#q').value=Q.tal?$('#q').value.replace(new RegExp('(^|\\s)'+Q.tal.replace(',','[.,]')+'(?=\\s|$)','i'),'$1'+d.t):$('#q').value+' '+d.t;buscar()}
@@ -244,11 +259,48 @@ document.addEventListener('click',e=>{if(!D)return;const b=e.target.closest('but
 document.addEventListener('change',e=>{if(e.target.id==='sl')F.loc=e.target.value;else if(e.target.id==='sm')F.mar=e.target.value;else return;buscar();filtros()});
 let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>D&&buscar(),180)});
 
+// ── Buscar con una foto ── la foto no sale del teléfono: se lee acá y se compara con las lecturas del catálogo
+let ojo=null,nf=0,PU=null,LE=null,pide=null,dorm;let leyo=false;try{leyo=!!localStorage.getItem('foto-lista')}catch(e){}
+const avisoF=(t,s,p)=>{$('#tf').hidden=false;$('#tf div').innerHTML='<b>'+t+'</b>'+(s||'')+(p>=0?'<i style="--p:'+Math.round(p*100)+'%"></i>':'')};
+function quitarFoto(){nf++;FO=PU=null;$('#tf').hidden=true}
+// Lecturas del catálogo: baja sólo las partes que cambiaron
+async function lecturas(){let P=[];
+ if(!NUBE){const r=await fetch('/consultor/foto/partes.json');if(!r.ok)throw 0;P=await r.json()}
+ else{let c=null,M;try{c=await caches.open(CAJA)}catch(e){}
+  const t=await token(),r=await pedir('/rest/v1/fotos?select=parte,marca&order=parte',{t});if(!r.ok)throw 0;M=await r.json();
+  const una=async m=>{const k='/foto-'+m.parte+'-'+m.marca,g=c&&await c.match(k);if(g)return g.json();
+   const q=await pedir('/rest/v1/fotos?select=datos&parte=eq.'+m.parte,{t:await token()});if(!q.ok)throw 0;const s=(await q.json())[0].datos;
+   try{for(const v of await c.keys())if(new URL(v.url).pathname.startsWith('/foto-'+m.parte+'-'))await c.delete(v);await c.put(k,new Response(s))}catch(e){}return JSON.parse(s)};
+  for(let i=0;i<M.length;i+=4)P.push(...await Promise.all(M.slice(i,i+4).map(una)))}
+ if(!P.length)throw 0;
+ return P.map(p=>{const s=atob(p.v),v=new Int8Array(s.length);for(let i=0;i<v.length;i++)v[i]=s.charCodeAt(i);
+  return{k:p.k,v,n:p.k.map((_,i)=>{let t=0;for(let d=i*768;d<i*768+768;d++)t+=v[d]*v[d];return Math.sqrt(t)||1})}})}
+function puntuar(v){PU=PU||new Map();for(const p of LE)for(let i=0;i<p.k.length;i++){let t=0;for(let d=0,o=i*768;d<768;d++)t+=v[d]*p.v[o+d];t/=p.n[i];if(!(PU.get(p.k[i])>=t))PU.set(p.k[i],t)}}
+function falloF(m){nf++;FO=PU=null;avisoF('No pude buscar con la foto',m);if(ojo){ojo.terminate();ojo=null}if(D)buscar()}
+async function conFoto(f){const yo=++nf;FO=PU=null;clearTimeout(dorm);clearTimeout(tm);$('#q').value='';for(const k in F)if(k!=='zon')F[k]='';buscar();
+ avisoF('Mirando la foto…','');
+ // El catálogo puede haber cambiado: se vuelve a mirar en cada foto, y sin conexión usa el que ya tenía
+ pide=lecturas().then(x=>LE=x,e=>{if(e==='fuera'||!LE)throw e});pide.catch(()=>{});
+ if(!ojo)try{ojo=new Worker(NUBE?'foto/lector.js':'/consultor/foto/lector.js',{type:'module'})}catch(e){return falloF('Este teléfono no lo permite. Buscá por nombre o código.')}
+ let cola=Promise.resolve();
+ ojo.onerror=()=>yo===nf&&falloF('Fijate la conexión y probá de nuevo.');
+ ojo.onmessage=({data:m})=>{if(m.id!==nf)return;
+  if(m.mini){$('#tf canvas').getContext('2d').drawImage(m.mini,0,0,128,128);m.mini.close()}
+  else if(m.baja>=0){if(m.baja<1)avisoF('Preparando el buscador… '+Math.round(m.baja*100)+'%','Es sólo la primera vez. No cierres la app.',m.baja)}
+  else if(m.error)falloF(m.error==='foto'?'Ese archivo no se puede abrir. Probá con otra foto.':m.error==='red'?'Se cortó la descarga. Fijate la conexión y probá de nuevo.':'Este teléfono no pudo con el buscador. Buscá por nombre o código.');
+  else if(m.v)cola=cola.then(async()=>{try{await pide}catch(e){if(m.id===nf&&e!=='fuera')falloF('Fijate la conexión y probá de nuevo.');return}
+   if(m.id!==nf)return;leyo=true;try{localStorage.setItem('foto-lista','1')}catch(e){}
+   puntuar(m.v);if(m.fin||!FO){const y=scrollY;FO=new Map(PU);buscar();if(m.fin)scrollTo(0,y)}
+   avisoF(m.fin?'Lo más parecido a tu foto':'Afinando la búsqueda…','Mirá bien el modelo y el color: si no lo tenemos, igual aparecen parecidos.');
+   if(m.fin)dorm=setTimeout(()=>{if(ojo){ojo.terminate();ojo=null}},18e4)})};
+ ojo.postMessage({id:yo,foto:f})}
+for(const i of ['#f1','#f2'])$(i).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!D)return;atras();conFoto(f)});
+
 // ── Nube: login y datos (en FARO, NUBE es null y lee del servidor) ──
 const NUBE={"url":"https://snxyimfmdipeqybfhasj.supabase.co","key":"sb_publishable__e3gQt8J5pk2XD5Sp5Eksg_l_noieqn"},CAJA='consultor-datos';let S=null;try{S=JSON.parse(localStorage.getItem('sesion'))}catch(e){}
 const pedir=(ruta,o={})=>fetch(NUBE.url+ruta,{...o,cache:'no-store',headers:{apikey:NUBE.key,'Content-Type':'application/json',...(o.t?{Authorization:'Bearer '+o.t}:{})}});
 function guardar(j){S={a:j.access_token,r:j.refresh_token,v:Date.now()+(j.expires_in-60)*1000};localStorage.setItem('sesion',JSON.stringify(S))}
-async function salir(msj){const a=S&&S.a;S=null;D=null;V=[];localStorage.removeItem('sesion');$('#mo').innerHTML='';cerrar();try{await caches.delete(CAJA)}catch(e){}
+async function salir(msj){const a=S&&S.a;S=null;D=null;V=[];quitarFoto();LE=null;localStorage.removeItem('sesion');$('#mo').innerHTML='';cerrar();try{await caches.delete(CAJA)}catch(e){}
  document.body.classList.add('fuera');$('#en').hidden=false;$('#er').textContent=msj||'';if(a&&!msj)pedir('/auth/v1/logout?scope=local',{method:'POST',t:a}).catch(()=>{})}
 let ren=null;const token=()=>S.v>Date.now()?Promise.resolve(S.a):ren=ren||(async()=>{try{const r=await pedir('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:S.r})});
   if(r.status>=400&&r.status<500&&r.status!==429){await salir('Volvé a entrar, por favor.');throw 'fuera'}if(!r.ok)throw 0;guardar(await r.json());return S.a}finally{ren=null}})();
