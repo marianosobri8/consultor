@@ -44,6 +44,9 @@ header :focus-visible,.hb :focus-visible,.zo :focus-visible{outline-color:#fff}
 .p i{position:absolute;left:9px;top:9px;display:flex;align-items:center;gap:8px}.p i img{display:block;height:20px}.p i img[alt$=Trip]{height:12px}.p i+svg{position:absolute;right:8px;top:8px;width:21px;height:21px;fill:currentColor}
 .p b{font-size:17px;font-variant-numeric:tabular-nums}.p em{font-style:normal;font-size:15px;line-height:1.3;margin-top:1px;overflow-wrap:anywhere}.p small{font-size:14px;line-height:1.35;color:var(--mu)}
 .rb{text-decoration:none;color:var(--ma);font-size:14px;font-weight:600;line-height:1.35;letter-spacing:0;font-stretch:100%}
+.rb.nw{color:#1f4fc4}
+.nv{margin-top:14px}.nv h2{font-size:20px;font-weight:700}.nv .vt{margin:0 0 6px}.nl{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--la));padding:0 var(--la) 18px;border-bottom:1px solid var(--li)}.nl::-webkit-scrollbar{display:none}.nl .p{flex:none;width:152px}.nl em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(min-width:900px){.nl{scrollbar-width:thin;scrollbar-color:#c3c7cc #0000}.nl .p{width:180px}}
 .p .ht{color:var(--ok);font-weight:600}.p .ht.po{color:var(--av)}.p .ht.nn{color:var(--mu)}
 .va{padding:44px 12px 20px;text-align:center;color:var(--mu)}.va b{display:block;color:var(--tx);font-size:19px;margin-bottom:4px}
 .op{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;min-height:60px;margin:0 auto 7px;border:1px solid var(--li);border-radius:10px;background:#fff;text-align:left;padding:9px 13px}.op b{display:block}.op small{color:var(--mu);font-size:14px}.op svg{width:24px;height:24px}
@@ -115,7 +118,7 @@ const LG={"Open":"data:image/webp;base64,UklGRqISAABXRUJQVlA4WAoAAAAwAAAAwgAAawA
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9,.&]+/g,' ').trim();
 const plata=n=>n?'$'+n.toLocaleString('es-AR'):'Sin precio';
-const COD=0,DES=1,MAR=2,TIP=3,GEN=4,DIS=5,CLA=6,COL=7,PRE=8,FOT=9,TAL=10,NOMB=11,COLS=12,BAJO=13;
+const COD=0,DES=1,MAR=2,TIP=3,GEN=4,DIS=5,CLA=6,COL=7,PRE=8,FOT=9,TAL=10,NOMB=11,COLS=12,BAJO=13,NUE=14;
 function familia(a){if(a[TIP]!=='Calzado')return'';const n=a.nom,m=a[MAR],c=a[CLA],es=x=>new RegExp(' ('+x+') ').test(n);
  if(/ ZAPATILLA/.test(n))return'Zapatillas';
  if(/ OJOTA/.test(n))return'Ojotas';
@@ -191,6 +194,7 @@ function crearBuscador(arts,locales){
  for(const[d,x]of Object.entries(DEP))for(const s of x[1].split(','))pon(s,'u',d);
  for(const s of['barato','barata','baratos','baratas','economico','economica','economicas'])pon(s,'o','Más baratos primero');
  for(const s of['oferta','en oferta','rebaja','en rebaja','rebajado','rebajada','descuento','con descuento','liquidacion','en liquidacion','promo','promocion','bajo de precio','bajaron de precio','que bajaron de precio','que bajo de precio','baja de precio'])for(const p of/[aeo]$/.test(s)&&!/precio$/.test(s)?[s,s+'s']:[s])pon(p,'r','Bajaron de precio');
+ for(const s of['nuevo','nueva','nuevos','nuevas','lo nuevo','los nuevos','novedad','novedades','recien llegado','recien llegados','recien ingresado','recien ingresados','nuevo ingreso','nuevos ingresos','ultimos ingresos'])pon(s,'n','Nuevos');
  for(const s of['premium','alta gama','gama alta','tope de gama'])pon(s,'v','Premium');
  const LOC=new Map(),lugar=(p,n,i)=>{p=normal(p);if(!LOC.has(p))LOC.set(p,{n,i})},cual=f=>locales.map((l,i)=>i).filter(i=>f(locales[i]));
  for(const b of['Open','Trip','Crocs','Adidas'])lugar(b,'locales '+b,cual(l=>l[1]===b));
@@ -248,9 +252,9 @@ function crearBuscador(arts,locales){
  function sin(R,fuera){const s=new Set(fuera.flatMap(e=>e.i)),q=R.T.filter((w,i)=>!s.has(i));while(q.length&&/^(y|o|a|en|de|talles?|para|con)$/.test(q[q.length-1]))q.pop();while(q.length&&/^(y|o|a|en)$/.test(q[0]))q.shift();return q.join(' ').replace(/ (y|o) (y|o) /g,' ')}
 
  const mCo=new Map(),delCat=c=>{if(!mCo.has(c)){const e=LEX.get(normal(c||''))||LEX.get(normal(String(c||'').split(' ')[0]));mCo.set(c,e&&e.k==='c'?e.v:'')}return mCo.get(c)};
- function buscar(R,hay,pasa,tal,todos){const de=k=>R.E.filter(e=>e.k===k).map(e=>e.v),t=de('t'),m=de('m'),c=[...new Set(de('c'))],s=tal?[tal]:[...new Set(de('s'))],b=de('b'),g=de('g'),u=de('u').flatMap(d=>DEP[d][0].split(',')),mw=m.map(x=>' '+normal(x)+' '),uw=u.map(x=>' '+normal(x)+' '),P=de('p'),p=P.length&&[Math.max(...P.map(x=>x[0])),Math.min(...P.map(x=>x[1]))],W=de('w'),bar=de('o').length,reb=de('r').length;
+ function buscar(R,hay,pasa,tal,todos){const de=k=>R.E.filter(e=>e.k===k).map(e=>e.v),t=de('t'),m=de('m'),c=[...new Set(de('c'))],s=tal?[tal]:[...new Set(de('s'))],b=de('b'),g=de('g'),u=de('u').flatMap(d=>DEP[d][0].split(',')),mw=m.map(x=>' '+normal(x)+' '),uw=u.map(x=>' '+normal(x)+' '),P=de('p'),p=P.length&&[Math.max(...P.map(x=>x[0])),Math.min(...P.map(x=>x[1]))],W=de('w'),bar=de('o').length,reb=de('r').length,nue=de('n').length;
   const corre=(tt,oC,W)=>{const L=[];arts.forEach((a,i)=>{
-   if(reb&&!a.r||b.length&&!b.includes(a.tp)||tt.length&&!tt.includes(a.y)||m.length&&!m.includes(a.m)&&!mw.some(x=>a.nn.includes(x))||p&&(a.p<p[0]||a.p>p[1])||u.length&&!u.includes(a.u)&&!uw.some(x=>a.tx.includes(x))||g.length&&!g.includes(a.g)&&!(a.g==='Unisex'&&(g.some(x=>x!=='Niño')||!ROPAS.includes(a.y)&&!PIES.includes(a.y)))||!pasa(a))return;
+   if(reb&&!a.r||nue&&!a.w||b.length&&!b.includes(a.tp)||tt.length&&!tt.includes(a.y)||m.length&&!m.includes(a.m)&&!mw.some(x=>a.nn.includes(x))||p&&(a.p<p[0]||a.p>p[1])||u.length&&!u.includes(a.u)&&!uw.some(x=>a.tx.includes(x))||g.length&&!g.includes(a.g)&&!(a.g==='Unisex'&&(g.some(x=>x!=='Niño')||!ROPAS.includes(a.y)&&!PIES.includes(a.y)))||!pasa(a))return;
    let pt=m.length&&m.includes(a.m)?5:0;for(const w of W){if(w[0]==='*'){if(!a.tx.includes(w.slice(1)))return;continue}if(!a.tx.includes(' '+w)){if(w.length>4&&/\d/.test(w)&&a.tx.includes(w))continue;return}pt+=a.nn.includes(' '+w+' ')?6:a.nn.includes(' '+w)?4:1}
    if(c.length){let n=0;for(const x of c){const f=COLORES[x][1].split(','),k=a.c.findIndex(y=>f.includes(y));
      if(k!==0&&f.includes(delCat(a.co))){n++;pt+=3;continue}if(k<0)continue;
@@ -274,13 +278,13 @@ const mk=m=>m.length<=3?m:m.toLowerCase().replace(/(^|[\s&.])(\S)/g,(_,a,b)=>a+b
 const LOGOS=['ADIDAS','NIKE','PUMA','TOPPER','VANS','CONVERSE','CROCS'];   // sueltos, sin bloque; el resto está en "Más"
 const junta=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' y '+L[L.length-1],May=s=>s.replace(/^./,x=>x.toUpperCase());
 const num=n=>n.toLocaleString('es-AR'),prods=n=>num(n)+(n===1?' producto':' productos');
-let D=null,BU=null,QR={T:[],E:[]},RES={L:[]},POS=1,FO=null,F={zon:'',loc:'',tip:'',y:'',gen:'',tal:'',col:'',pre:'',baj:'',fav:'',mar:[]};   // FO: puntaje de cada calzado contra la foto
+let D=null,BU=null,QR={T:[],E:[]},RES={L:[]},POS=1,FO=null,F={zon:'',loc:'',tip:'',y:'',gen:'',tal:'',col:'',pre:'',baj:'',nue:'',fav:'',mar:[]};   // FO: puntaje de cada calzado contra la foto
 try{F.zon=localStorage.getItem('zona')||''}catch(e){}
 const nada0=()=>{for(const k in F)if(k!=='zon'&&k!=='loc')F[k]=k==='mar'?[]:''};
 let DON=null;const donde=()=>{const l=QR.E.find(e=>e.k==='l');DON=l?{n:l.v.n,s:new Set(l.v.i)}:F.loc!==''?{n:D.locales[F.loc][0],s:new Set([+F.loc])}:F.zon?{n:F.zon,s:new Set(D.locales.map((x,i)=>i).filter(i=>D.locales[i][2]===F.zon)),z:1}:null};
 const enLoc=i=>!DON||DON.s.has(i),enDon=()=>DON?(DON.n==='Web'?' en la web':' en '+DON.n):'';
 const hayT=t=>{let m=0;for(const x of t[2])if(enLoc(x>>2)&&(x&3)>m)m=x&3;return m},hay=(i,j)=>hayT(D.arts[i][TAL][j]);
-const pasa=(a,sin)=>(!FO||FO.has(cla(a)))&&(!F.fav||FAV[cla(a)])&&(!F.baj||a.r)&&(!F.tip||a.tp===F.tip)&&(!F.y||a.y===F.y)&&(sin==='gen'||!F.gen||a.g===F.gen||(a.g==='Unisex'&&F.gen!=='Niño'))&&(sin==='mar'||!F.mar.length||F.mar.includes(a.m))&&(sin==='col'||!F.col||(PIES.includes(a.y)?a.c.includes(F.col):a.c[0]===F.col))&&(!F.pre||(a.p&&(F.pre[0]==='+'?a.p>=+F.pre:a.p<=+F.pre)));
+const pasa=(a,sin)=>(!FO||FO.has(cla(a)))&&(!F.fav||FAV[cla(a)])&&(!F.baj||a.r)&&(!F.nue||a.w)&&(!F.tip||a.tp===F.tip)&&(!F.y||a.y===F.y)&&(sin==='gen'||!F.gen||a.g===F.gen||(a.g==='Unisex'&&F.gen!=='Niño'))&&(sin==='mar'||!F.mar.length||F.mar.includes(a.m))&&(sin==='col'||!F.col||(PIES.includes(a.y)?a.c.includes(F.col):a.c[0]===F.col))&&(!F.pre||(a.p&&(F.pre[0]==='+'?a.p>=+F.pre:a.p<=+F.pre)));
 let FAV={};try{FAV=JSON.parse(localStorage.getItem('favoritos'))||{}}catch(e){}
 const cla=a=>a[COD]+'|'+a[DES];
 function favo(k,v){if(FAV[k])delete FAV[k];else FAV[k]=v;try{localStorage.setItem('favoritos',JSON.stringify(FAV))}catch(e){}}
@@ -288,26 +292,33 @@ const halla=(sin,f)=>BU.buscar(QR,hay,a=>(!f||f(a))&&pasa(a,sin),sin==='tal'?'':
 function buscar(pg){const q=$('#q').value.trim();QR=q?BU.leer(q):{T:[],E:[]};donde();
  QR.nada=QR.T.length>0&&(!QR.E.length||QR.E.every(e=>e.k==='x'));RES=QR.nada?{L:[],flojo:[]}:halla();
  if(FO)RES.L=RES.L.sort((x,y)=>FO.get(cla(D.arts[y.i]))-FO.get(cla(D.arts[x.i]))||x.i-y.i).slice(0,24);
+ else if(F.nue||QR.E.some(e=>e.k==='n'))RES.L=[...RES.L].sort(primeroNuevos);
  POS=pg||1;pintar();if(!pg)scrollTo(0,0)}
 const preTx=p=>(p[0]==='+'?'Más de ':'Hasta ')+plata(+p),rangoTx=e=>(e.pr?'Premium, más de '+plata(e.v[0]):e.v[1]===1/0?'Más de '+plata(e.v[0]):e.v[0]?'De '+plata(e.v[0])+' a '+plata(e.v[1]):'Hasta '+plata(e.v[1]));
 const talQ=()=>F.tal?[F.tal]:QR.E.filter(e=>e.k==='s'&&!e.oculto).map(e=>e.v);
 const talTx=L=>L.map(v=>v==='U'?'único':v==='BEBE'?'de bebé':v);
 
-function tarjeta({i,ts}){const a=D.arts[i],J=ts.length?ts:a[TAL].map((t,j)=>j),L=new Set();let m=0;for(const j of J)for(const x of a[TAL][j][2])if(enLoc(x>>2)){L.add(x>>2);if((x&3)>m)m=x&3}
+function tarjeta({i,ts},liso){const a=D.arts[i],J=ts.length?ts:a[TAL].map((t,j)=>j),L=new Set();let m=0;for(const j of J)for(const x of a[TAL][j][2])if(enLoc(x>>2)){L.add(x>>2);if((x&3)>m)m=x&3}
  const pide=talQ().length,n=L.size,que=ts.length>4?ts.length+' talles':ts.length?(ts.length>1?'Talles ':tl(a[TAL][ts[0]]).l==='Único'?'':'Talle ')+junta([...new Set(ts.map(j=>tl(a[TAL][j]).l))]):'';
  const cad=['Open','Trip'].filter(b=>[...L].some(l=>D.locales[l][1]===b));
  const h=!m?`<small class="ht nn">No hay${pide?' en talle '+esc(junta(talTx(talQ()))):DON?' acá':''}</small>`:!pide?'':m<3?`<small class="ht po">${que?que+', pocas unidades':'Pocas unidades'}</small>`:`<small class="ht">${que||'Talle único'}${n>1?` en ${n} locales`:DON&&DON.s.size===1?'':` en ${esc(D.locales[[...L][0]][0])}`}</small>`;
- return`<button class="p" data-i="${i}"${SEL?` aria-pressed="${SEL.has(cla(a))}"`:''}><span class="im">${img(a.f,innerWidth<640?innerWidth/2*devicePixelRatio:180*devicePixelRatio,'')}<i>${cad.map(b=>`<img src="${LG[b]}" alt="En locales ${b}">`).join('')}</i>${SEL?`<s>${svg('tilde')}</s>`:FAV[cla(a)]?svg('estrella'):''}</span><b>${plata(a.p)}</b>${a.r?REB:''}<em>${esc(a.n)}</em><small>${esc(mk(a.m)+(a.d?', '+a.d:''))}</small>${h}</button>`}
-const REB='<u class="rb">Bajó de precio</u>';
+ return`<button class="p" data-i="${i}"${SEL?` aria-pressed="${SEL.has(cla(a))}"`:''}><span class="im">${img(a.f,innerWidth<640?innerWidth/2*devicePixelRatio:180*devicePixelRatio,'')}<i>${cad.map(b=>`<img src="${LG[b]}" alt="En locales ${b}">`).join('')}</i>${SEL?`<s>${svg('tilde')}</s>`:FAV[cla(a)]?svg('estrella'):''}</span><b>${plata(a.p)}</b>${a.w&&!liso?NUEVO:''}${a.r?REB:''}<em>${esc(a.n)}</em><small>${esc(mk(a.m)+(a.d?', '+a.d:''))}</small>${h}</button>`}
+const REB='<u class="rb">Bajó de precio</u>',NUEVO='<u class="rb nw">Nuevo</u>';
+const DIAS_NUEVO=2;let hoyN='';
+const fechaDe=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function marcaNuevos(j){const d=new Date();hoyN=fechaDe(d);d.setDate(d.getDate()-DIAS_NUEVO+1);const desde=fechaDe(d);j.hayNuevos=false;for(const a of j.arts)if(a.w=!!a[NUE]&&a[NUE]>=desde)j.hayNuevos=true;if(!j.hayNuevos)F.nue=''}
+const primeroNuevos=(x,y)=>{const a=D.arts[x.i],b=D.arts[y.i];return!!b.f-!!a.f||(a[NUE]<b[NUE]?1:a[NUE]>b[NUE]?-1:0)||TIPS.indexOf(a.tp)-TIPS.indexOf(b.tp)||x.i-y.i};
+function losNuevos(){if(QR.T.length||nfil()||FO||SEL||POS>1||!D.hayNuevos)return'';const N=RES.L.filter(x=>D.arts[x.i].w),L=N.filter(x=>D.arts[x.i].f).sort(primeroNuevos).slice(0,20);
+ return L.length?`<section class="nv" aria-labelledby="nvt"><div class="vt"><h2 id="nvt">Artículos nuevos</h2><button class="li" data-c="nue" data-x="1">${N.length>1?'Ver los '+num(N.length):'Ver'}</button></div><div class="nl">${L.map(x=>tarjeta(x,1)).join('')}</div></section>`:''}
 
 function etiquetas(){const J=[],T=k=>QR.E.filter(e=>e.k===k&&!e.oculto),pon=(t,e)=>J.push(['q',t,BU.sin(QR,e)]);
  for(const e of T('b'))pon(e.v,[e]);for(const e of T('t'))pon(e.v,[e]);for(const e of T('m'))pon(NOM(e.v),[e]);const w=T('w');if(w.length)pon(May(w.map(e=>e.v.replace('*','')).join(' ')),w);
  for(const e of T('c'))pon(May(e.v),[e]);const s=T('s');if(s.length&&!F.tal)pon((s.length>1?'Talles ':'Talle ')+junta(talTx(s.map(e=>e.v))),QR.E.filter(e=>e.k==='s'));
- for(const e of T('g'))pon(e.v==='Niño'?'Niños':e.v,[e]);for(const e of T('u'))pon(e.v,[e]);for(const e of T('p'))pon(rangoTx(e),[e]);for(const e of T('l'))pon('En '+e.v.n,[e]);for(const e of[...T('r'),...T('o')])pon(e.v,[e]);
+ for(const e of T('g'))pon(e.v==='Niño'?'Niños':e.v,[e]);for(const e of T('u'))pon(e.v,[e]);for(const e of T('p'))pon(rangoTx(e),[e]);for(const e of T('l'))pon('En '+e.v.n,[e]);for(const e of[...T('n'),...T('r'),...T('o')])pon(e.v,[e]);
  const q=QR.T.length;if(q&&F.tip)J.push(['tip',F.y||F.tip]);for(const m of F.mar)if(q||!LOGOS.includes(m))J.push(['mar',NOM(m),m]);if(F.tal)J.push(['tal','Talle '+talTx([F.tal])]);if(F.col)J.push(['col',May(F.col)]);if(F.pre)J.push(['pre',preTx(F.pre)]);
  return J.length?`<div class="et">${J.map(([k,t,x])=>`<button data-sf="${k}" data-x="${esc(x||'')}" aria-label="Quitar ${esc(t)}">${esc(t)}${svg('cerrar')}</button>`).join('')}</div>`:''}
 const TIPS=['Calzado','Indumentaria','Accesorios','Bicicletas'];
-const nact=()=>['tal','col','pre'].filter(k=>F[k]).length,nfil=()=>nact()+F.mar.length+['tip','gen','baj','fav'].filter(k=>F[k]).length;
+const nact=()=>['tal','col','pre'].filter(k=>F[k]).length,nfil=()=>nact()+F.mar.length+['tip','gen','baj','nue','fav'].filter(k=>F[k]).length;
 const nomY=y=>y==='Accesorios'?'Otros':y;
 const rubros=()=>`<div class="ru" role="group" aria-label="Rubro">${['',...TIPS].map(t=>`<button data-tp="${t}" aria-pressed="${F.tip===t}">${t||'Todo'}</button>`).join('')}</div>`;
 const tipos=()=>{const n=D.tipos[F.tip]||{},L=Object.keys(n).sort((a,b)=>(a==='Accesorios')-(b==='Accesorios')||n[b]-n[a]);return L.length<2?'':`<div class="ch" role="group" aria-label="${F.tip}">${L.map(y=>`<button class="c" data-c="y" data-x="${esc(y)}" aria-pressed="${F.y===y}">${esc(nomY(y))}</button>`).join('')}</div>`};
@@ -317,24 +328,24 @@ const chip=(c,x,t)=>`<button class="c" data-c="${c}" data-x="${esc(x)}" aria-pre
 const guarda=(id,h)=>{const o=[...$(id).querySelectorAll('.ch,.mr,.ru'),$(id)].map(x=>x.scrollLeft);$(id).innerHTML=h;[...$(id).querySelectorAll('.ch,.mr,.ru'),$(id)].forEach((x,i)=>x.scrollLeft=o[i]||0)};
 function pintar(){const q=QR.T.length>0,L=RES.L;
  $('#bv').setAttribute('aria-pressed',!!F.fav);$('#fw').hidden=q||!!FO||!!F.fav;if(!$('#fw').hidden)guarda('#fw',rubros()+tipos()+marcas());
- guarda('#qk',`<button class="c" data-ff="1" aria-haspopup="dialog">Filtros${nact()?`<span class="nu">${nact()}</span>`:''}</button>${D.hayBajas?chip('baj','1','Bajaron de precio'):''}${['Hombre','Mujer','Niño'].map(g=>chip('gen',g)).join('')}`);
+ guarda('#qk',`<button class="c" data-ff="1" aria-haspopup="dialog">Filtros${nact()?`<span class="nu">${nact()}</span>`:''}</button>${D.hayNuevos?chip('nue','1','Nuevos'):''}${D.hayBajas?chip('baj','1','Bajaron de precio'):''}${['Hombre','Mujer','Niño'].map(g=>chip('gen',g)).join('')}`);
  lugares();const T=Math.max(1,Math.ceil(L.length/POR));POS=Math.min(POS,T);
  const x=QR.E.filter(e=>e.k==='x').map(e=>e.v),co=QR.E.filter(e=>e.de&&!e.oculto).map(e=>e.k==='w'?e.v.replace('*',''):e.k==='m'?NOM(e.v):String(e.v.n||e.v).toLowerCase());
  let no='';if(L.length){if(RES.flojo&&RES.flojo.length)no=`No encontré “${esc(RES.flojo.join(' ').replace('*',''))}”, pero esto es lo más parecido.`;else if(RES.afin)no=`No hay ${esc(QR.E.filter(e=>e.k==='t').map(e=>e.v.toLowerCase()).join(' ni '))} así, pero esto se le parece.`;else if(x.length)no=`No entendí “${esc(x.join(' '))}”, busqué con el resto.`;else if(co.length)no=`Busqué “${esc([...new Set(co)].join(' '))}”.`}
  const vis=F.fav?new Set(D.arts.map(cla)):0,idos=F.fav?Object.keys(FAV).filter(k=>!vis.has(k)):[];
  const st=D.viejo?`<span class="vi">Stock al ${esc(D.hasta)}: no se actualizó</span>`:`<span>Stock al ${esc(D.hasta)}</span>`;
- $('#gr').innerHTML=`<div class="vt mu"><p role="status">${FO?`Los <b>${L.length}</b> más parecidos`:`<b>${num(L.length)}</b> ${L.length===1?'producto':'productos'}`}. ${st}</p>${q||nfil()?`<button class="li" data-l="1">${q?'Limpiar':'Quitar filtros'}</button>`:''}</div>${etiquetas()}${conLinks()&&L.length&&!SEL&&(QR.E.some(e=>e.k!=="l"&&e.k!=="x")||nfil()||FO)?`<button class="cp" data-co="1">${svg('comparte')}Compartir por WhatsApp</button>`:''}${no?`<p class="no">${no}</p>`:''}`
- +(L.length?`<div class="mo">${L.slice((POS-1)*POR,POS*POR).map(tarjeta).join('')}</div>${paginas(L.length)}`:F.fav&&!Object.keys(FAV).length?'<div class="va"><b>Todavía no guardaste favoritos</b>Abrí un producto y tocá la estrella.</div>':vacio())
+ $('#gr').innerHTML=losNuevos()+`<div class="vt mu"><p role="status">${FO?`Los <b>${L.length}</b> más parecidos`:`<b>${num(L.length)}</b> ${L.length===1?'producto':'productos'}`}. ${st}</p>${q||nfil()?`<button class="li" data-l="1">${q?'Limpiar':'Quitar filtros'}</button>`:''}</div>${etiquetas()}${conLinks()&&L.length&&!SEL&&(QR.E.some(e=>e.k!=="l"&&e.k!=="x")||nfil()||FO)?`<button class="cp" data-co="1">${svg('comparte')}Compartir por WhatsApp</button>`:''}${no?`<p class="no">${no}</p>`:''}`
+ +(L.length?`<div class="mo">${L.slice((POS-1)*POR,POS*POR).map(x=>tarjeta(x)).join('')}</div>${paginas(L.length)}`:F.fav&&!Object.keys(FAV).length?'<div class="va"><b>Todavía no guardaste favoritos</b>Abrí un producto y tocá la estrella.</div>':vacio())
  +(idos.length?`<div class="va"><b>Ya no quedan en ningún local</b>${idos.map(k=>`<p>${esc(FAV[k])} <button class="li" data-q="${esc(k)}">Quitar</button></p>`).join('')}</div>`:'')}
 function vacio(){if(QR.nada)return'<div class="va"><b>No encontré nada con eso</b>Si es un código, puede que no quede en ningún local. Si no, probá con qué es, la marca, el color y el talle: remera negra talle XL.</div>';
  const R0=QR,F0={...F},op=[],prueba=(q,o)=>{QR=q===null?R0:q?BU.leer(q):{T:[],E:[]};Object.assign(F,o||{});donde();const n=halla().L.length;QR=R0;F={...F0};donde();return n};
  const pon=(t,q,n,attr)=>{if(n)op.push(`<button class="op" ${attr||`data-sf="q" data-x="${esc(q)}"`}><span><b>${t}</b><small>${q?esc(May(q))+', ':''}${prods(n)}</small></span></button>`)};
- if(nfil()&&R0.T.length)pon('Buscar sin los filtros','',prueba(null,{tip:'',y:'',gen:'',tal:'',col:'',pre:'',baj:'',fav:'',mar:[]}),'data-sinf="1"');
+ if(nfil()&&R0.T.length)pon('Buscar sin los filtros','',prueba(null,{tip:'',y:'',gen:'',tal:'',col:'',pre:'',baj:'',nue:'',fav:'',mar:[]}),'data-sinf="1"');
  const ta=talQ(),s=QR.E.filter(e=>e.k==='s');
  if(ta.length===1&&/^\d+(,5)?$/.test(ta[0])){const b=BU.sin(QR,s);for(const d of[-.5,.5,-1,1]){const t=String(parseFloat(ta[0].replace(',','.'))+d).replace('.',',');if(op.length<2){if(F.tal)pon('Ver talle '+t,'',prueba(null,{tal:t}),`data-c="tal" data-x="${t}"`);else pon('Ver talle '+t,(b+' talle '+t).trim(),prueba((b+' talle '+t).trim()))}}}
  if((F.zon||F.loc!=='')&&!QR.E.some(e=>e.k==='l'))pon('Buscar en todos los locales','',prueba(null,{zon:'',loc:''}),'data-to="1"');
- const lin={s:'en otros talles',r:'también sin rebaja',c:'en otros colores',p:'de otro precio',l:'en otros locales',w:'sin el modelo',m:'de otras marcas',g:'para cualquiera',u:'para cualquier deporte'};
- for(const k of['l','s','r','c','p','w','m','g','u']){const e=QR.E.filter(z=>z.k===k);if(!e.length||QR.E.every(z=>z.k===k))continue;const q=BU.sin(QR,e);if(q)pon('Ver '+lin[k],q,prueba(q))}
+ const lin={s:'en otros talles',r:'también sin rebaja',n:'también lo que no es nuevo',c:'en otros colores',p:'de otro precio',l:'en otros locales',w:'sin el modelo',m:'de otras marcas',g:'para cualquiera',u:'para cualquier deporte'};
+ for(const k of['l','s','n','r','c','p','w','m','g','u']){const e=QR.E.filter(z=>z.k===k);if(!e.length||QR.E.every(z=>z.k===k))continue;const q=BU.sin(QR,e);if(q)pon('Ver '+lin[k],q,prueba(q))}
  return`<div class="va"><b>No hay nada así${esc(enDon())}</b>${op.length?'Pero mirá lo que sí hay:':'Probá con menos palabras o sin filtros.'}</div>${op.slice(0,5).join('')}`}
 const POR=48;
 function paginas(n){const T=Math.ceil(n/POR),p=POS;if(T<2)return'';const V=[...new Set([1,p-1,p,p+1,T])].filter(x=>x>0&&x<=T).sort((a,b)=>a-b),fl=(x,t,k)=>`<button data-pg="${x}" aria-label="${t}" ${x<1||x>T?'disabled':''}>${svg(k)}</button>`;let u=0;
@@ -391,7 +402,7 @@ function ficha(){ZF=null;const a=A,U=a[TAL].length===1&&tl(a[TAL][0]).l==='Únic
  ls.sort((x,z)=>pri(z)-pri(x)||(z&3)-(x&3)||D.locales[x>>2][0].localeCompare(D.locales[z>>2][0],'es'));
  DEF={a,t,ls};
  const L=!t?'<p class="mu">Elegí un talle para ver en qué locales está.</p>':ls.length?grupos(ls):`<p class="mu">No hay${esc(ent+don)}, pero sí en otras zonas.</p><button class="li" data-o="1">Ver las otras zonas</button>`,fv=!!FAV[cla(a)];
- p.innerHTML=`<button class="x" data-z="1" aria-label="Cerrar">${svg('cerrar')}</button><button class="fv" data-f="1" aria-pressed="${fv}" aria-label="Favorito">${svg('estrella')}</button><div class="fo">${img(a.f,900,a.n)}</div><h2>${esc(a.n)}</h2><p class="mu">${esc(mk(a.m)+(a.d?', '+a.d:'')+'. '+(a.g==='Niño'?'Infantil':a.g))}</p><p class="mu">Código ${esc(a.k)}. En el sistema: ${esc(a.o)}</p><p class="pr">${plata(a.p)}${a.r?REB:''}</p>
+ p.innerHTML=`<button class="x" data-z="1" aria-label="Cerrar">${svg('cerrar')}</button><button class="fv" data-f="1" aria-pressed="${fv}" aria-label="Favorito">${svg('estrella')}</button><div class="fo">${img(a.f,900,a.n)}</div><h2>${esc(a.n)}</h2><p class="mu">${esc(mk(a.m)+(a.d?', '+a.d:'')+'. '+(a.g==='Niño'?'Infantil':a.g))}</p><p class="mu">Código ${esc(a.k)}. En el sistema: ${esc(a.o)}</p><p class="pr">${plata(a.p)}${a.w?NUEVO:''}${a.r?REB:''}</p>
  ${U?'':`<h3>Talles</h3><div class="gr">${a[TAL].map(x=>`<button class="t ${x[2].some(aca)?'':'no'}" data-ta="${esc(x[0])}" aria-pressed="${x===t}">${esc(tl(x).l)}${tl(x).o?`<small>${esc(tl(x).o)}</small>`:''}</button>`).join('')}</div>`}
  <h3>${ls.length?esc((U?'Talle único':'Talle '+nt)+don):'Locales'}</h3>${L}<p class="st">Stock al ${esc(D.hasta)}. Antes de ir, confirmá con el local.</p>${ls.length||!t?(conLinks()?`<button class="wa" data-co="f">Compartir por WhatsApp</button>`:`<a class="wa" target="_blank" rel="noopener" href="${esc(mensaje(a,t,ls))}">Compartir por WhatsApp</a>`):''}${sim.length?`<h3>Parecidos${t&&!U?' en talle '+esc(nt):''}</h3><div class="sm">${sim.map(b=>`<button data-s="${b.i}"><span>${img(b.f,150*devicePixelRatio,'')}</span><b>${plata(b.p)}</b>${b.r?REB:''}${esc(b.n)}</button>`).join('')}</div>`:''}`;p.scrollTop=y}
 let foco=null;
@@ -449,7 +460,7 @@ function resumen(){const T=(k,o)=>QR.E.filter(e=>e.k===k&&(o||!e.oculto)),tl=tal
  const c=[...T('c').map(e=>e.v),...(F.col?[F.col]:[])];if(c.length)P.push('en '+junta(c));
  if(g)P.push(g==='Niño'?'para chicos':'de '+g.toLowerCase());for(const e of T('u'))P.push(e.v.toLowerCase());
  if(tl.length&&tl.length<5)P.push((tl.length>1?'talles ':'talle ')+junta(tl));for(const e of T('p'))P.push(e.pr?'premium':rangoTx(e).toLowerCase());if(F.pre)P.push(preTx(F.pre).toLowerCase());
- return May(P.filter(Boolean).join(' ')||(F.baj||T('r').length?'Bajaron de precio':'Productos'))+enDon()}
+ return May(P.filter(Boolean).join(' ')||(F.nue||T('n').length?'Nuevos':F.baj||T('r').length?'Bajaron de precio':'Productos'))+enDon()}
 const ficho=({i,ts})=>{const a=D.arts[i];return{c:a[COD],o:a[DES],n:a.n,t:ts.map(j=>a[TAL][j][0])}};
 const alAzar=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(12)))).replace(/\+/g,'-').replace(/\//g,'_');
 async function crearLink(datos){const id=alAzar();
@@ -542,10 +553,10 @@ function usar(j){if(D&&j.armado===D.armado)return;const loc=D&&F.loc!==''?D.loca
   a.k=a[COD];a.o=a[DES];a.n=a[NOMB]||suave(a[DES]);a.c=c;a.d=d;a.m=a[MAR];a.g=a[GEN];a.u=a[DIS];a.cl=a[CLA];a.co=a[COL];a.tp=a[TIP];a.p=a[PRE];a.f=a[FOT];a.r=a[BAJO]===1;if(a.r)j.hayBajas=true;
   const o=j.tipos[a.tp]=j.tipos[a.tp]||{};o[a.y]=(o[a.y]||0)+1});
  for(const l of j.locales)l[0]=l[0].replace(/\bGuemes\b/g,'Güemes');
- if(loc){const i=j.locales.findIndex(l=>l[0]===loc);F.loc=i<0?'':String(i)}if(F.zon&&!j.locales.some(l=>l[2]===F.zon))F.zon='';if(!j.hayBajas)F.baj='';
+ if(loc){const i=j.locales.findIndex(l=>l[0]===loc);F.loc=i<0?'':String(i)}if(F.zon&&!j.locales.some(l=>l[2]===F.zon))F.zon='';if(!j.hayBajas)F.baj='';marcaNuevos(j);
  j.viejo=(Date.now()-new Date(j.corte+'T12:00:00'))/864e5>2.5;const pri=!D;D=j;BU=crearBuscador(j.arts,j.locales);
  const sigue=()=>{if(D===j&&!BU.indexar(1500))setTimeout(sigue,25)};setTimeout(sigue,400);   // para que la primera búsqueda no espere
  if(!document.querySelector('.ho.on')){const y=scrollY;buscar(pri?0:POS);if(!pri)scrollTo(0,y)}}
 cargar();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});setInterval(cargar,9e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(D&&hoyN!==fechaDe(new Date())){marcaNuevos(D);if(!document.querySelector('.ho.on'))buscar(POS)}cargar()}});setInterval(cargar,9e5);
 </script></body></html>
